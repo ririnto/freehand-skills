@@ -32,7 +32,8 @@ Pick the tool that answers the question at the lowest cost: a model checker, a p
 
 Write a project-local skill with frontmatter that names the area and says when to use it. Without frontmatter, the skill never registers. From the skill alone, the next agent must be able to tell whether a change touches the verified code, run the check, tell a real bug from a modeling error, and update the verification when a change is intended. Put the coverage record and the sync commit in the skill, and tell the next agent to move the sync commit forward only after it confirms that the verification describes the code at the new commit. Use this repo's real commands, paths, and nouns, and leave no placeholders.
 
-Use `.agents/skills/formal-verification/SKILL.md` in the target project unless an equivalent local entry already exists.
+Write `.agents/skills/formal-verification/SKILL.md` in the target project unless an equivalent local entry already exists.
+This distributed creator keeps its own name, `create-formal-verification-skill`.
 Do not install a second copy of this creator there. For additional properties extend the existing local entry and its relative references.
 Give the generated skill a short name, a trigger naming the covered subsystem and explicit invocation policy. Link it from the project's change procedures.
 

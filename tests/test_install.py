@@ -23,7 +23,8 @@ class Installation(unittest.TestCase):
             for _ in range(2):
                 subprocess.run([ROOT / 'install.sh'], cwd=home, check=True)
             self.assertFalse(old.is_symlink())
-            expected = {f.parent.name for f in SKILLS.glob('*/SKILL.md')}
+            self.assertFalse(old.exists())
+            expected = {f.parent.name for f in SKILLS.glob('*/SKILL.md') if f.parent.name != 'formal-verification'}
             reserved = {*ui.COMMANDS, *server.PAGE_COMMANDS}
             commands = usercommands.available(home, project=False, taken=reserved)
             self.assertEqual({c['name'] for c in commands if c['kind'] == 'skill'}, expected)
@@ -36,6 +37,31 @@ class Installation(unittest.TestCase):
                     message = usercommands.expand(home, f'/{name} example task', project=False, taken=reserved)
                     self.assertIn(str(path), message)
                     self.assertTrue(message.endswith('example task'))
+
+    def test_project_local_skill_is_explicit_only(self):
+        local = ROOT / '.agents/skills/formal-verification/SKILL.md'
+        self.assertEqual(local.resolve(strict=True), SKILLS / 'formal-verification/SKILL.md')
+        reserved = {*ui.COMMANDS, *server.PAGE_COMMANDS}
+        with TemporaryDirectory() as tmp, patch.dict(os.environ, {'FREEHAND_HOME': tmp}):
+            commands = usercommands.available(ROOT, project=True, taken=reserved)
+            command = next(c for c in commands if c['name'] == 'formal-verification')
+            self.assertEqual(command['kind'], 'skill')
+            self.assertEqual(Path(command['path']).resolve(strict=True), local.resolve(strict=True))
+            message = usercommands.expand(ROOT, '/formal-verification check the fixtures', project=True, taken=reserved)
+            self.assertIn(command['path'], message)
+            self.assertTrue(message.endswith('check the fixtures'))
+            self.assertNotIn('formal-verification', session.context_block(ROOT, project=True, mcp_names=[]))
+
+    def test_installer_preserves_the_targets_formal_verification_skill(self):
+        with TemporaryDirectory() as tmp:
+            dest = Path(tmp)
+            local = dest / 'formal-verification'
+            local.mkdir()
+            skill = local / 'SKILL.md'
+            skill.write_text('project verification')
+            subprocess.run([ROOT / 'install.sh', dest], check=True)
+            self.assertEqual(skill.read_text(), 'project verification')
+            self.assertTrue((dest / 'poteto-mode').is_symlink())
 
     def test_collision(self):
         with TemporaryDirectory() as tmp:
