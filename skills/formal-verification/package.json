@@ -1,0 +1,21 @@
+{
+  "name": "formal-verification",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "run-p check:*",
+    "check:types": "tsc",
+    "check:lean": "lean-verify --project \"$PWD/assets/gate\"",
+    "check:model": "node scripts/gate/gate.ts",
+    "generate": "node scripts/gate/gate.ts --write"
+  },
+  "devDependencies": {
+    "@lean-plugin/cli": "4.38.0-2026.12.20.1",
+    "@tlaplus-plugin/cli": "1.8.0-2026.12.20.1",
+    "@types/node": "^24.19.5",
+    "mermaid": "^13.0.0",
+    "npm-run-all2": "^9.1.0",
+    "pele": "^1.13.0",
+    "typescript": "^7.0.2"
+  }
+}
