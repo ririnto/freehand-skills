@@ -135,6 +135,9 @@ Exercise owned behavior and substitute external or nondeterministic boundaries f
 Remove redundant checks within scope while preserving security, external-input, data-integrity, and failure coverage.
 Use repeatable inputs for stateful failures.
 Consider model checking when consequential transitions or interleavings remain untested by examples.
+For work that touches an existing proof or behavior map, read the project’s `.agents/skills/formal-verification/SKILL.md` or relevant local verification skill and follow the checks it specifies.
+When creating a new project-local check for consequential transitions or interleavings, read [formal verification skill creation](../create-formal-verification-skill/SKILL.md).
+When creating a driver and map for user-facing behavior, read [verification skill creation](../create-verification-skill/SKILL.md).
 Stop when evidence covers required checks and changed risks.
 For pending CI checks, use `gh run watch --exit-status`, `gh pr checks --watch`, or the CI tool's wait flag rather than polling status snapshots.
 Record commands, setup, exit codes, failures, and raw results apart from analysis.

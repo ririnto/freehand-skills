@@ -79,6 +79,7 @@ Inspect flagged content and remove exposure before pushing.
 
 Use [sentence-per-line Markdown](../development/references/markdown.md#sentence-per-line-markdown) for commit bodies.
 Summarize commands, outcomes, coverage, limits, and unverified behavior in authorized PR/MR text without raw logs by default.
+When writing a PR body, read and apply the [PR drafting skill](../pr/SKILL.md) unless already loaded.
 For automated release checks and fix delivery, use the [release verification procedure](../development/references/runtime-formal-evidence.md#release-triggered-verification) when planning dependent checks and fixes.
 
 ## Review and publish

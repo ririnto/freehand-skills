@@ -38,6 +38,30 @@ class Installation(unittest.TestCase):
                     self.assertIn(str(path), message)
                     self.assertTrue(message.endswith('example task'))
 
+    def test_explicit_commands_offer_matching_support_without_router(self):
+        routes = {
+            'implement': '../development/SKILL.md',
+            'implement-spec': '../implement/SKILL.md',
+            'development': '../create-formal-verification-skill/SKILL.md',
+            'create-formal-verification-skill': '../statechart/SKILL.md',
+            'pr': '../development/references/runtime-formal-evidence.md',
+            'delivery': '../pr/SKILL.md',
+            'tdd': '../code-review/SKILL.md',
+        }
+        reserved = {*ui.COMMANDS, *server.PAGE_COMMANDS}
+        with TemporaryDirectory() as tmp, patch.dict(os.environ, {'FREEHAND_HOME': tmp}):
+            home = Path(tmp)
+            subprocess.run([ROOT / 'install.sh'], cwd=home, check=True)
+            for name, relative in routes.items():
+                with self.subTest(skill=name):
+                    entry = home / 'skills' / name / 'SKILL.md'
+                    expanded = usercommands.expand(home, f'/{name} work on this change', project=False, taken=reserved)
+                    self.assertIn(str(entry), expanded)
+                    self.assertNotIn('poteto-mode', expanded)
+                    self.assertIn(f']({relative})', entry.read_text())
+                    target = (entry.parent / relative).resolve(strict=True)
+                    self.assertEqual(target, (SKILLS / name / relative).resolve(strict=True))
+
     def test_project_local_skill_is_explicit_only(self):
         local = ROOT / '.agents/skills/formal-verification/SKILL.md'
         self.assertEqual(local.resolve(strict=True), SKILLS / 'formal-verification/SKILL.md')
