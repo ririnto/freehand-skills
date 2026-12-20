@@ -1,2 +1,17 @@
 packages: [skills/*]
 minimumReleaseAgeExclude: ["@lean-plugin/*", "@tlaplus-plugin/*"]
+
+catalog:
+  "@lean-plugin/cli": 4.38.0-2026.12.20.1
+  "@tlaplus-plugin/cli": 1.8.0-2026.12.20.1
+  "@types/node": ^24.19.5
+  markdownlint: ^0.42.2
+  markdownlint-cli2: ^0.24.2
+  mermaid: ^13.0.0
+  npm-run-all2: ^9.1.0
+  oxfmt: ^0.82.0
+  oxlint: ^1.97.0
+  oxlint-tsgolint: ^7.0.2009
+  pele: ^1.13.0
+  typescript: ^7.0.2
+  ultracite: ^8.3.2

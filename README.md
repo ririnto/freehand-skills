@@ -4,7 +4,7 @@ Nine skills for [FreeHand](https://github.com/microsoft/FreeHand). Start with `p
 
 ## Install
 
-Use macOS or Linux, Node.js 24.24 and pnpm 12.28. Lean verification requires `sandbox-exec` on macOS or Bubblewrap on Linux.
+Use macOS or Linux, Node.js 24.24 and pnpm 12.30.1. Lean verification requires `sandbox-exec` on macOS or Bubblewrap on Linux.
 Allow network access on the first run for the CLI runtimes. Unset `LEAN_PLUGIN_PROJECT` so verification targets the supplied example.
 
 ```sh

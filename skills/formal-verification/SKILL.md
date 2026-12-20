@@ -17,6 +17,7 @@ Run `pnpm generate` only after reviewing an intentional model change. Review bot
 ## Add a property
 
 Work in the target repository, not the installed bundle. Copy this package as a starting point without dependencies or caches.
+When copying, merge the required catalog entries into the target `pnpm-workspace.yaml` or replace `catalog:` with the source versions.
 Keep one skill entry. Add a named directory under each of `assets`, `references` and `scripts`.
 Store Lean sources and the Lake manifest in assets. Keep the TLA+ module, configuration, diagrams and assumptions together in references.
 Adapt the DOT decoder to the actual state fields and reject unknown records. Register check and generation commands in the package.

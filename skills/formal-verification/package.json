@@ -10,12 +10,12 @@
     "generate": "node scripts/gate/gate.ts --write"
   },
   "devDependencies": {
-    "@lean-plugin/cli": "4.38.0-2026.12.20.1",
-    "@tlaplus-plugin/cli": "1.8.0-2026.12.20.1",
-    "@types/node": "^24.19.5",
-    "mermaid": "^13.0.0",
-    "npm-run-all2": "^9.1.0",
-    "pele": "^1.13.0",
-    "typescript": "^7.0.2"
+    "@lean-plugin/cli": "catalog:",
+    "@tlaplus-plugin/cli": "catalog:",
+    "@types/node": "catalog:",
+    "mermaid": "catalog:",
+    "npm-run-all2": "catalog:",
+    "pele": "catalog:",
+    "typescript": "catalog:"
   }
 }
