@@ -4,6 +4,9 @@ root=$(CDPATH='' cd "$(dirname "$0")" && pwd -P)
 dest=${1:-"${FREEHAND_HOME:-$HOME/.freehand}/skills"}
 mkdir -p "$dest"
 for src in "$root"/skills/*; do
+  if [ "${src##*/}" = formal-verification ]; then
+    continue
+  fi
   link="$dest/${src##*/}"
   if [ -L "$link" ] && [ "$(readlink "$link")" = "$src" ]; then
     continue
@@ -14,6 +17,9 @@ for src in "$root"/skills/*; do
   fi
 done
 for src in "$root"/skills/*; do
+  if [ "${src##*/}" = formal-verification ]; then
+    continue
+  fi
   link="$dest/${src##*/}"
   [ -L "$link" ] || ln -s "$src" "$link"
 done

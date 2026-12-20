@@ -25,6 +25,17 @@ Use the index for additional principles, language or workflow questions not cove
 - Prose: [clear writing](../clear-writing/SKILL.md). For skill design use [agent instructions](../writing-for-agents/SKILL.md) and [evaluation](playbooks/eval.md).
 - Long or interrupted run: [autonomous work](playbooks/autonomous-run.md) and [handoff](../handoff/SKILL.md).
 
+## Read supporting skills when they apply
+
+Read the matching skill through its relative link without waiting for the person to name it.
+Read only the skills that match the work, and check again if the work changes.
+When work touches a project’s verified scope, read that project’s `.agents/skills/formal-verification/SKILL.md` (or equivalent local verification skill) and its relevant references before changing or checking it.
+
+- An existing model may no longer describe changed code: read [formal verification maintenance](../maintain-formal-verification-skill/SKILL.md).
+- Checking a TLA+ model or Lean proof and explaining its graph or counterexample: read [statechart](../statechart/SKILL.md).
+- Creating a project-local behavioral verification guide: read [verification skill creation](../create-verification-skill/SKILL.md).
+- Auditing an existing verification skill and feature map against the application: read [verification skill maintenance](../maintain-verification-skill/SKILL.md).
+
 ## Reassess the approach
 
 Before starting and whenever evidence, scope or ownership changes, identify the next decision and what observation would change it.

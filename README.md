@@ -1,7 +1,7 @@
 # FreeHand skills
 
 Use [poteto-mode](skills/poteto-mode/SKILL.md) for an end-to-end task or choose a command from the [task and principle index](skills/poteto-mode/index.md).
-The installer exposes every command to the person. Only `poteto-mode` appears in FreeHand's automatic skill context.
+The installer exposes each distributed command to the person. Only `poteto-mode` appears in FreeHand's automatic skill context.
 
 ## Install
 
@@ -19,8 +19,9 @@ freehand skills
 Keep the clone in place. The installer links each skill under `$FREEHAND_HOME/skills` or `~/.freehand/skills` and refuses conflicting names before creating links.
 For a trusted project only, run `./install.sh /path/to/project/.agents/skills` instead. Do not commit those machine-specific links.
 The checkout itself uses `.agents/skills` as a relative link to `skills/`.
+[The repository’s formal verification skill](skills/formal-verification/SKILL.md) is project-local and is not installed globally or into other projects.
 
-Update with `git pull --ff-only`, repeat the frozen install and rerun the installer. It removes the obsolete `formal-verification` link only if it points to this clone's retired directory.
+Update with `git pull --ff-only`, repeat the frozen install and rerun the installer. It removes the old global `formal-verification` link only if it points to this clone’s project-local directory.
 To uninstall, remove only the links to this clone. Never remove a project's own verification skill.
 
 ## Choose a workflow
@@ -43,6 +44,7 @@ Project skills can shadow user skills. User commands and reserved commands can t
 [The creator](skills/create-formal-verification-skill/SKILL.md) guides the agent to build a project-local check from the target's actual contracts.
 The [bundled gate](skills/create-formal-verification-skill/references/gate/README.md) is a worked example, not a proof of the user's application.
 TLC checks transitions, Mermaid validates syntax, Pele renders SVG and Lean checks a separate theorem.
+The project-local skill documents how to recheck these fixtures in this repository.
 Lean needs `sandbox-exec` on macOS or Bubblewrap on Linux. Allow first-run runtime downloads and unset `LEAN_PLUGIN_PROJECT` when verifying the example.
 
 ```sh

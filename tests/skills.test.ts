@@ -51,6 +51,9 @@ await test("every command is indexed and only poteto-mode is automatically adver
       assert.ok(source.startsWith(`---\nname: ${name}\ndescription: `), name);
       if (name === "poteto-mode") {
         assert.ok(!source.includes("disable-model-invocation: true"));
+      } else if (name === "formal-verification") {
+        assert.ok(!index.includes(`](../${name}/SKILL.md)`));
+        assert.ok(source.includes("\ndisable-model-invocation: true\n---"));
       } else {
         assert.ok(index.includes(`](../${name}/SKILL.md)`), name);
         assert.ok(
