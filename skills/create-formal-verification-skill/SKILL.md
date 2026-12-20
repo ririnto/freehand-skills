@@ -16,6 +16,8 @@ A good target is a promise the code makes, where a break harms users and tests r
 
 ## Let the question choose the tool
 
+For a TLA+ transition graph or a Lean proof graph, read [statechart](../statechart/SKILL.md) before interpreting or drawing it.
+
 Pick the tool that answers the question at the lowest cost: a model checker, a proof assistant, an SMT-backed verifier, or another tool. Whether events can happen in a bad order usually suits a model checker over a small model of the design, and TLA+ is the default for that in any language. Whether the code itself behaves for every input, as with memory safety, overflow, or a data-structure invariant, usually suits a verifier that runs on the code. If no verifier runs on this language, say so, and test the real code with generated inputs, not a hand model of the function. A property that must hold at every size, where a bound is not enough, can need a proof. Prefer a tool that the repo's developers can install and run, and tell the user why you chose it.
 
 ## What makes it good
@@ -46,7 +48,7 @@ Use the project's package manager. Resolve catalog references against its worksp
 - Keep each proof and its Lake manifest in `assets/<area>/`. Run `lean-verify --project` with the absolute project path. Check that the returned project is the intended one, not an environment override.
 - For protocols put the module and configuration in `references/<area>/`. Use `tlaplus check` with an explicit config. Preserve failure status and the original trace. Do not render a stale graph on failure.
 - Place adapters in `scripts/<area>/` and share rendering code. The example decoder expects three single-field states and word labels. Replace those assumptions with the target schema and test unknown records.
-- Read [statechart](../statechart/SKILL.md) when interpreting TLC output. Bundle the actual target commands and artifact locations so reruns need no other installed skill.
+- Bundle the actual target commands and artifact locations so reruns need no other installed skill.
 - In each coverage README pair the promise and harm with code locations, atomic steps, bounds, assumptions, excluded behavior, tested revision, reproduction and negative control.
 
 ## Prove it before you hand off
