@@ -1,6 +1,7 @@
 ---
 name: clear-writing
-description: Draft, revise, or review prose for a specific reader. Use for explanations, docs, comparisons, status reports, handoffs, or agent instructions.
+description: Draft or revise prose for the reader and requested format.
+disable-model-invocation: true
 ---
 
 # Clear Writing

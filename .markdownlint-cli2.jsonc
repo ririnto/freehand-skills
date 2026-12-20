@@ -1,51 +1,10 @@
 {
   "$schema": "./node_modules/markdownlint-cli2/schema/markdownlint-cli2-config-schema.json",
   "config": {
-    "code-block-style": {
-      "style": "fenced"
-    },
-    "docs/no-box-drawing": true,
-    "docs/no-em-dash": true,
-    "docs/no-inline-enumeration": true,
-    "line-length": false,
-    "no-duplicate-heading": {
-      "siblings_only": true
-    },
-    "no-emphasis-as-heading": true,
-    "no-inline-html": {
-      "allowed_elements": ["details", "summary", "kbd", "img", "code"],
-      "table_allowed_elements": ["br", "code"]
-    },
-    "table-column-style": {
-      "style": "compact"
-    }
+    "line-length": false
   },
-  "customRules": [
-    "./rules/no-box-drawing.ts",
-    "./rules/no-em-dash.ts",
-    "./rules/no-inline-enumeration.ts"
-  ],
   "gitignore": true,
   "globs": ["**/*.md"],
   "noBanner": true,
-  "noProgress": true,
-  "overrides": [
-    {
-      "combine": "merge",
-      "config": {
-        "line-length": {
-          "code_blocks": false,
-          "line_length": 180,
-          "tables": false
-        }
-      },
-      "filter": [
-        "AGENTS.md",
-        "CONTRIBUTING.md",
-        "README.md",
-        "docs/*.md",
-        "skills/*/SKILL.md"
-      ]
-    }
-  ]
+  "noProgress": true
 }

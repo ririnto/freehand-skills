@@ -1,0 +1,20 @@
+# Node.js tooling and dependency security
+
+## Tooling
+
+For authorized Node.js lint automation with Ultracite, prefer supported built-in Oxlint rules and Oxfmt formatting.
+Invoke Oxlint and Oxfmt through Ultracite.
+Preserve Ultracite defaults and existing ignore patterns when creating or explicitly changing configuration.
+Preserve mandatory project extensions rather than replacing them with a minimal preset.
+Check installed versions before adding custom rules or assuming a formatter can enforce a requirement.
+
+## Dependency security
+
+Assess advisories against the actual dependency path, execution environment, attacker-controlled inputs, and vulnerable APIs or options.
+Include development, build, and CI execution when assessing a development dependency.
+Prefer a compatible patched version when available.
+A development-only transitive advisory need not block delivery when source and configuration evidence establish that its exploit conditions are not reachable in the intended execution paths and required gates pass.
+Record the advisory, dependency path, reachability evidence, and remaining uncertainty in the existing task or PR.
+Resolve reachable vulnerabilities and material uncertainty before adding the affected dependency.
+Keep audit findings visible.
+Preserve supported dependency ranges, required checks, and security controls.

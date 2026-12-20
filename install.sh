@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 root=$(CDPATH='' cd "$(dirname "$0")" && pwd -P)
-dest=${1:-"$HOME/.freehand/skills"}
+dest=${1:-"${FREEHAND_HOME:-$HOME/.freehand}/skills"}
 mkdir -p "$dest"
 for src in "$root"/skills/*; do
   link="$dest/${src##*/}"
@@ -17,3 +17,7 @@ for src in "$root"/skills/*; do
   link="$dest/${src##*/}"
   [ -L "$link" ] || ln -s "$src" "$link"
 done
+legacy="$dest/formal-verification"
+if [ -L "$legacy" ] && [ "$(readlink "$legacy")" = "$root/skills/formal-verification" ]; then
+  unlink "$legacy"
+fi

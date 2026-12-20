@@ -1,11 +1,11 @@
 # FreeHand skills
 
-Nine skills for [FreeHand](https://github.com/microsoft/FreeHand). Start with `poteto-mode` for end-to-end work or invoke a focused skill directly.
+Use [poteto-mode](skills/poteto-mode/SKILL.md) for an end-to-end task or choose a command from the [task and principle index](skills/poteto-mode/index.md).
+The installer exposes every command to the person. Only `poteto-mode` appears in FreeHand's automatic skill context.
 
 ## Install
 
-Use macOS or Linux, Node.js 24.24 and pnpm 12.30.1. Lean verification requires `sandbox-exec` on macOS or Bubblewrap on Linux.
-Allow network access on the first run for the CLI runtimes. Unset `LEAN_PLUGIN_PROJECT` so verification targets the supplied example.
+Use macOS or Linux, Node.js 24 and pnpm 12.30.1. The checkout pins Node 24.24.0 and TypeScript 7.1.2.
 
 ```sh
 git clone https://github.com/ririnto/freehand-skills.git
@@ -16,22 +16,49 @@ cd ..
 freehand skills
 ```
 
-Keep the clone in place. The installer links each skill into `~/.freehand/skills` and refuses conflicting names.
-FreeHand ignores project skills in untrusted folders. For project-only discovery, pass the project's `.agents/skills` directory instead. Do not commit those machine-specific links.
-Remove the installed symlinks to uninstall. Update with `git pull --ff-only`, repeat dependency installation and rerun the installer.
-The checkout itself exposes `skills/` through a relative `.agents/skills` link.
+Keep the clone in place. The installer links each skill under `$FREEHAND_HOME/skills` or `~/.freehand/skills` and refuses conflicting names before creating links.
+For a trusted project only, run `./install.sh /path/to/project/.agents/skills` instead. Do not commit those machine-specific links.
+The checkout itself uses `.agents/skills` as a relative link to `skills/`.
 
-## Workflows and sources
+Update with `git pull --ff-only`, repeat the frozen install and rerun the installer. It removes the obsolete `formal-verification` link only if it points to this clone's retired directory.
+To uninstall, remove only the links to this clone. Never remove a project's own verification skill.
 
-- [pstack](https://github.com/cursor/plugins/tree/main/pstack): `poteto-mode` routes directly to sibling skills without a host plugin.
-- [Workgraph](https://github.com/ririnto/workgraph): `development` and `delivery` cover dependencies and evidence.
-- [Matt Pocock's skills](https://github.com/mattpocock/skills): `to-spec`, `diagnosing-bugs`, `tdd` and `code-review` focus on observable behavior.
-- [Clear Writing](https://github.com/ririnto/clear-writing): `clear-writing` includes its writing references.
-- [Formal verification](skills/formal-verification/SKILL.md): TLC explores the gate, Mermaid validates syntax, Pele renders SVG and Lean checks a separate theorem.
+## Choose a workflow
 
-These are selected workflows, not full plugin mirrors. See `licenses/` for upstream notices.
+```text
+/poteto-mode Fix a regression in retry handling and verify the CLI.
+/diagnosing-bugs Isolate the intermittent failure without editing the code.
+/code-review Compare this change with main and the approved spec.
+/create-formal-verification-skill Check whether a retry can publish twice.
+/maintain-formal-verification-skill Recheck the model after the queue refactor.
+```
 
-## Verify
+A slash command tells FreeHand to read the named file first and passes through the remaining request.
+`disable-model-invocation: true` keeps the other descriptions out of automatic context, not out of `freehand skills` or the slash menu.
+This is not a file access restriction. The router reads only relevant links relative to its installed location. The user need not request every supporting reference.
+Project skills can shadow user skills. User commands and reserved commands can take precedence over a skill.
 
-Run `pnpm check` for Markdown rules, Ultracite, TypeScript, TLC, chart drift and Lean.
-Run `pnpm --dir skills/formal-verification generate` to refresh the checked diagrams after changing the model.
+## Verification
+
+[The creator](skills/create-formal-verification-skill/SKILL.md) guides the agent to build a project-local check from the target's actual contracts.
+The [bundled gate](skills/create-formal-verification-skill/references/gate/README.md) is a worked example, not a proof of the user's application.
+TLC checks transitions, Mermaid validates syntax, Pele renders SVG and Lean checks a separate theorem.
+Lean needs `sandbox-exec` on macOS or Bubblewrap on Linux. Allow first-run runtime downloads and unset `LEAN_PLUGIN_PROJECT` when verifying the example.
+
+```sh
+pnpm check
+pnpm --dir skills/create-formal-verification-skill generate
+```
+
+The first command checks command metadata, local links, Markdown, Ultracite, types, both formal checks and diagram drift.
+Run the second only for intentional chart updates. Review the generated files and check again.
+To test the real slash menu, installation and context, run `python -m unittest discover -s tests` in a Python environment containing [FreeHand](https://github.com/microsoft/FreeHand).
+
+## Sources and adaptations
+
+- [pstack](https://github.com/cursor/plugins/tree/main/pstack): decision principles, playbooks, review, verification and measurement. Three long principle names are shortened to fit FreeHand's 40-character limit.
+- [Workgraph](https://github.com/ririnto/workgraph): work ownership, language references, delivery and memory boundaries.
+- [Matt Pocock's skills](https://github.com/mattpocock/skills): planning, domain modeling, test design, debugging, review and teaching.
+- [Clear Writing](https://github.com/ririnto/clear-writing): reader-focused writing and formatting examples.
+
+Overlapping workflows share a single command. Host-specific setup, external bots, experimental publishing pipelines and unrelated course tooling are not bundled. See `licenses/` for notices.
