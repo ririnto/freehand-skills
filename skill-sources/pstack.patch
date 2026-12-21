@@ -228,16 +228,6 @@
  
  ## 4. Prove the generated skill before handing it over
  
---- a/skills/create-verification-skill/references/feature-map-example/README.md
-+++ b/skills/create-verification-skill/references/feature-map-example/README.md
-@@ -43,5 +43,5 @@
- 
- ## Features
- 
--- [Create a note](./create-note.md) covers browser and CLI creation, cancellation, persistence, and cleanup.
--- [Search notes](./search.md) covers toolbar, keyboard, and CLI search with matching, empty, and clear states.
-+- [Create a note](create-note.md) covers browser and CLI creation, cancellation, persistence, and cleanup.
-+- [Search notes](search.md) covers toolbar, keyboard, and CLI search with matching, empty, and clear states.
 --- a/skills/maintain-verification-skill/SKILL.md
 +++ b/skills/maintain-verification-skill/SKILL.md
 @@ -22,7 +22,7 @@

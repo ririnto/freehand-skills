@@ -8,23 +8,6 @@
 -
  The issue tracker should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
  
---- a/skills/domain-modeling/SKILL.md
-+++ b/skills/domain-modeling/SKILL.md
-@@ -59,7 +59,7 @@
- 
- ### Update GLOSSARY.md inline
- 
--When a term is resolved, update `GLOSSARY.md` right there. Don't batch these up: capture them as they happen. Use the format in [GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md).
-+When a term is resolved, update `GLOSSARY.md` right there. Don't batch these up: capture them as they happen. Use the format in [GLOSSARY-FORMAT.md](GLOSSARY-FORMAT.md).
- 
- `GLOSSARY.md` should be totally devoid of implementation details. Do not treat `GLOSSARY.md` as a spec, a scratch pad, or a repository for implementation decisions. It is a glossary and nothing else.
- 
-@@ -71,4 +71,4 @@
- 2. **Surprising without context**: a future reader will wonder "why did they do it this way?"
- 3. **The result of a real trade-off**: there were genuine alternatives and you picked one for specific reasons
- 
--If any of the three is missing, skip the ADR. Use the format in [ADR-FORMAT.md](./ADR-FORMAT.md).
-+If any of the three is missing, skip the ADR. Use the format in [ADR-FORMAT.md](ADR-FORMAT.md).
 --- a/skills/grill-with-docs/SKILL.md
 +++ b/skills/grill-with-docs/SKILL.md
 @@ -4,4 +4,4 @@
@@ -154,15 +137,16 @@
  ```markdown
 --- a/skills/research/SKILL.md
 +++ b/skills/research/SKILL.md
-@@ -3,7 +3,7 @@
+@@ -3,9 +3,5 @@
  description: Investigate a question against high-trust primary sources and capture the findings as a Markdown file in the repo. Use when the user wants a topic researched, docs or API facts gathered, or reading legwork delegated to a background agent.
  ---
  
 -Spin up a **background agent** to do the research, so you keep working while it reads. Start it with a fresh context window.
-+When available and permitted, start a **background agent** to do the research, so you keep working while it reads. Start it with a fresh context window.
- 
- Its job:
- 
+-
+-Its job:
+-
+ 1. Investigate the question against **primary sources** (official docs, source code, specs, first-party APIs), not a secondary write-up of them. Follow every claim back to the source that owns it.
+ 2. Write the findings to a single Markdown file, citing each claim's source.
 --- a/skills/retro/SKILL.md
 +++ b/skills/retro/SKILL.md
 @@ -8,7 +8,7 @@
