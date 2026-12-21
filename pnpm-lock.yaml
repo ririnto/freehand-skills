@@ -184,13 +184,13 @@ settings:
 catalogs:
   default:
     '@lean-plugin/cli':
-      specifier: 4.38.0-2026.12.21.1
+      specifier: ^4.38.0-2026.12.21.1
       version: 4.38.0-2026.12.21.1
     '@oxlint/plugins':
       specifier: ^1.98.0
       version: 1.98.0
     '@tlaplus-plugin/cli':
-      specifier: 1.8.0-2026.12.21.1
+      specifier: ^1.8.0-2026.12.21.1
       version: 1.8.0-2026.12.21.1
     '@tsconfig/node-lts':
       specifier: ^24.0.1
@@ -226,7 +226,7 @@ catalogs:
       specifier: ^7.1.0
       version: 7.1.0
     typescript:
-      specifier: 7.1.2
+      specifier: ^7.1.2
       version: 7.1.2
     ultracite:
       specifier: ^8.4.0

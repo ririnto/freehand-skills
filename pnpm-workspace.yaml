@@ -1,9 +1,9 @@
 packages: [examples/*]
 
 catalog:
-  "@lean-plugin/cli": 4.38.0-2026.12.21.1
-  "@tlaplus-plugin/cli": 1.8.0-2026.12.21.1
+  "@lean-plugin/cli": ^4.38.0-2026.12.21.1
   "@oxlint/plugins": ^1.98.0
+  "@tlaplus-plugin/cli": ^1.8.0-2026.12.21.1
   "@tsconfig/node-lts": ^24.0.1
   "@types/node": ^24.19.5
   markdown-it: ^15.1.1
@@ -15,7 +15,7 @@ catalog:
   oxlint: ^1.98.0
   pele: ^1.13.0
   tsrs: ^7.1.0
-  typescript: 7.1.2
+  typescript: ^7.1.2
   ultracite: ^8.4.0
 
 minimumReleaseAgeExclude:
