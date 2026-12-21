@@ -24,7 +24,7 @@ class Installation(unittest.TestCase):
                 subprocess.run([ROOT / 'install.sh'], cwd=home, check=True)
             self.assertFalse(old.is_symlink())
             self.assertFalse(old.exists())
-            expected = {f.parent.name for f in SKILLS.glob('*/SKILL.md') if f.parent.name != 'formal-verification'}
+            expected = {f.parent.name for f in SKILLS.glob('*/SKILL.md')}
             reserved = {*ui.COMMANDS, *server.PAGE_COMMANDS}
             commands = usercommands.available(home, project=False, taken=reserved)
             self.assertEqual({c['name'] for c in commands if c['kind'] == 'skill'}, expected)
@@ -62,47 +62,13 @@ class Installation(unittest.TestCase):
                     target = (entry.parent / relative).resolve(strict=True)
                     self.assertEqual(target, (SKILLS / name / relative).resolve(strict=True))
 
-    def test_installed_skills_resolve_the_bundle_local_gate_example(self):
-        with TemporaryDirectory(prefix='skill home ') as tmp, patch.dict(os.environ, {'FREEHAND_HOME': tmp}):
-            home = Path(tmp)
-            subprocess.run([ROOT / 'install.sh'], cwd=home, check=True)
-            reserved = {*ui.COMMANDS, *server.PAGE_COMMANDS}
-            commands = usercommands.available(home, project=False, taken=reserved)
-            relative = '../formal-verification/references/gate/README.md'
-            for name in ('create-formal-verification-skill', 'statechart'):
-                with self.subTest(skill=name):
-                    command = next(c for c in commands if c['name'] == name)
-                    installed = Path(command['path'])
-                    self.assertFalse(Path(os.path.normpath(installed.parent / relative)).exists())
-                    canonical = installed.resolve(strict=True)
-                    self.assertIn(f']({relative})', canonical.read_text())
-                    self.assertEqual(
-                        (canonical.parent / relative).resolve(strict=True),
-                        SKILLS / 'formal-verification/references/gate/README.md',
-                    )
-
-    def test_project_local_skill_is_explicit_only(self):
-        local = ROOT / '.agents/skills/formal-verification/SKILL.md'
-        self.assertEqual(local.resolve(strict=True), SKILLS / 'formal-verification/SKILL.md')
-        for relative in (
-            'package.json',
-            'tsconfig.json',
-            'assets/gate/Gate.lean',
-            'references/gate/Gate.tla',
-            'references/gate/Gate.cfg',
-            'scripts/gate/gate.ts',
-        ):
-            self.assertTrue((local.parent / relative).is_file(), relative)
+    def test_creator_ships_without_a_generated_skill(self):
         reserved = {*ui.COMMANDS, *server.PAGE_COMMANDS}
         with TemporaryDirectory() as tmp, patch.dict(os.environ, {'FREEHAND_HOME': tmp}):
             commands = usercommands.available(ROOT, project=True, taken=reserved)
-            command = next(c for c in commands if c['name'] == 'formal-verification')
-            self.assertEqual(command['kind'], 'skill')
-            self.assertEqual(Path(command['path']).resolve(strict=True), local.resolve(strict=True))
-            message = usercommands.expand(ROOT, '/formal-verification check the fixtures', project=True, taken=reserved)
-            self.assertIn(command['path'], message)
-            self.assertTrue(message.endswith('check the fixtures'))
-            self.assertNotIn('formal-verification', session.context_block(ROOT, project=True, mcp_names=[]))
+            names = {command['name'] for command in commands}
+            self.assertIn('create-formal-verification-skill', names)
+            self.assertNotIn('formal-verification', names)
 
     def test_installer_preserves_the_targets_formal_verification_skill(self):
         with TemporaryDirectory() as tmp:

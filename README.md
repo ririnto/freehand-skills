@@ -21,9 +21,10 @@ The installer creates and enters `$FREEHAND_HOME/skills` or `~/.freehand/skills`
 It replaces same-name symbolic links and refuses to overwrite ordinary files or directories before changing any link.
 For a trusted project only, run `./install.sh /path/to/project/.agents/skills` instead. Do not commit those machine-specific links.
 The checkout itself uses `.agents/skills` as a relative link to `skills/`.
-[The repository’s formal verification skill](skills/formal-verification/SKILL.md) is project-local and is not installed globally or into other projects.
+Only the creator ships here.
+Its output, `formal-verification`, belongs in the target repository.
 
-Update with `git pull --ff-only`, repeat the frozen install and rerun the installer. It removes the old global `formal-verification` link only if it points to this clone’s project-local directory.
+Update with `git pull --ff-only`, repeat the frozen install and rerun the installer. It removes the old global `formal-verification` link only if it points to this clone’s former skill directory.
 To uninstall, remove only the links to this clone. Never remove a project's own verification skill.
 
 ## Choose a workflow
@@ -44,19 +45,26 @@ Project skills can shadow user skills. User commands and reserved commands can t
 ## Verification
 
 [The creator](skills/create-formal-verification-skill/SKILL.md) guides the agent to build a project-local check from the target's actual contracts.
-The [bundled gate](skills/formal-verification/references/gate/README.md) is a worked example, not a proof of the user's application.
+The [bundled gate](skills/create-formal-verification-skill/references/gate/README.md) is a worked example, not a proof of the user's application.
 TLC checks transitions, Mermaid validates syntax, Pele renders SVG and Lean checks a separate theorem.
-The project-local skill documents how to recheck these fixtures in this repository.
+The example is not registered as a skill.
 Lean needs `sandbox-exec` on macOS or Bubblewrap on Linux. Allow first-run runtime downloads and unset `LEAN_PLUGIN_PROJECT` when verifying the example.
 
 ```sh
 pnpm check
-pnpm --dir skills/formal-verification generate
+pnpm --dir skills/create-formal-verification-skill generate
 ```
 
 The first command checks command metadata, local links, Markdown, Ultracite, types, both formal checks and diagram drift.
 Run the second only for intentional chart updates. Review the generated files and check again.
 To test the real slash menu, installation and context, run `python -m unittest discover -s tests` in a Python environment containing [FreeHand](https://github.com/microsoft/FreeHand).
+
+To regenerate the creator, pass the root of a trusted pstack 0.15.51 checkout or plugin installation.
+The generator reads the original skill and stops if a replacement anchor has changed.
+
+```sh
+node sync-formal-verification-skill.ts /absolute/path/to/pstack
+```
 
 ## Sources and adaptations
 

@@ -6,7 +6,7 @@
     "check": "run-p check:*",
     "check:docs": "markdownlint-cli2",
     "check:lint": "ultracite check",
-    "check:formal": "pnpm --dir skills/formal-verification check",
+    "check:formal": "pnpm --dir skills/create-formal-verification-skill check",
     "check:types": "tsc",
     "check:skills": "node --test tests/skills.test.ts"
   },
