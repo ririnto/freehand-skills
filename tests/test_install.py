@@ -83,6 +83,10 @@ class Installation(unittest.TestCase):
             subprocess.run([ROOT / 'install.sh', dest], check=True)
             self.assertEqual(skill.read_text(), 'project verification')
             self.assertTrue((dest / 'poteto-mode').is_symlink())
+            owned = dest / 'subagent-context'
+            owned.symlink_to(dest / 'formal-verification')
+            subprocess.run([ROOT / 'install.sh', dest], check=True)
+            self.assertEqual(owned.readlink(), dest / 'formal-verification')
 
     def test_installer_repoints_existing_links_without_touching_their_targets(self):
         with TemporaryDirectory(prefix='skill checkout ') as tmp:
