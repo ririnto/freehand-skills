@@ -5,6 +5,8 @@ import { test } from "node:test";
 
 import MarkdownIt from "markdown-it";
 
+import manifest from "../skill-sources/manifest.ts";
+
 const markdown = new MarkdownIt();
 const root = path.resolve(import.meta.dirname, "../skills");
 const index = readFileSync(path.join(root, "poteto-mode/index.md"), "utf-8");
@@ -59,6 +61,22 @@ await test("every command is indexed and only poteto-mode is automatically adver
           name
         );
       }
+    }
+  }
+});
+
+await test("every distributed skill has a pinned source or a local origin", () => {
+  const upstream = Object.keys(manifest.files);
+  const local = Object.keys(manifest.local);
+  const accountedFor = new Set([...upstream, ...local]);
+  assert.equal(accountedFor.size, upstream.length + local.length);
+  for (const file of accountedFor) {
+    assert.ok(existsSync(path.resolve(root, "..", file)), file);
+  }
+  for (const skill of readdirSync(root)) {
+    const file = `skills/${skill}/SKILL.md`;
+    if (existsSync(path.resolve(root, "..", file))) {
+      assert.ok(accountedFor.has(file), file);
     }
   }
 });

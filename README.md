@@ -59,12 +59,24 @@ The first command checks command metadata, local links, Markdown, Ultracite, typ
 Run the second only for intentional chart updates. Review the generated files and check again.
 To test the real slash menu, installation and context, run `python -m unittest discover -s tests` in a Python environment containing [FreeHand](https://github.com/microsoft/FreeHand).
 
-To regenerate the creator, pass the root of a trusted pstack 0.15.51 checkout or plugin installation.
-The generator reads the original skill and stops if a replacement anchor has changed.
+## Regenerate distributed skills
+
+[The source manifest](skill-sources/manifest.ts) pins a revision and original path for each generated file.
+It distinguishes sourced material from the two FreeHand coordination adapters, the bundled examples and other local support files.
+The checked-in patches contain the FreeHand changes. The generator reads Git blobs at the pinned revisions, not the current checkout contents.
+It applies all patches in a temporary directory before writing anything to this repository.
+
+Place local clones below one directory as `cursor/plugins`, `mattpocock/skills`, `ririnto/workgraph` and `ririnto/clear-writing`.
+The clones must contain the [pinned revisions](skill-sources/manifest.ts).
+This command does not fetch or run any upstream code.
 
 ```sh
-node sync-formal-verification-skill.ts /absolute/path/to/pstack
+node sync-skills.ts --check /absolute/path/to/upstream-clones
+node sync-skills.ts /absolute/path/to/upstream-clones
 ```
+
+Use the first command to detect drift without writing files.
+When porting an upstream change, update the pin and the affected patches, regenerate, then review the generated diff and run `pnpm check`.
 
 ## Sources and adaptations
 
