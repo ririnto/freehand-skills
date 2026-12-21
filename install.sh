@@ -5,22 +5,17 @@ dest=${1:-"${FREEHAND_HOME:-$HOME/.freehand}/skills"}
 mkdir -p "$dest"
 CDPATH='' cd "$dest"
 for src in "$root"/skills/*; do
-  if [ "${src##*/}" = formal-verification ]; then
-    continue
-  fi
   link=${src##*/}
   if [ -e "$link" ] && [ ! -L "$link" ]; then
     echo "Existing skill: $PWD/$link" >&2
     exit 1
   fi
 done
-for src in "$root"/skills/*; do
-  if [ "${src##*/}" = formal-verification ]; then
-    continue
-  fi
-  ln -snf "$src" .
-done
-legacy=formal-verification
-if [ -L "$legacy" ] && [ "$(readlink "$legacy")" = "$root/skills/formal-verification" ]; then
-  unlink "$legacy"
+ln -snf "$root"/skills/* .
+if [ "$#" -eq 0 ]; then
+  for link in ./* ./.[!.]* ./..?*; do
+    if [ -L "$link" ] && [ ! -e "$link" ]; then
+      unlink "$link"
+    fi
+  done
 fi

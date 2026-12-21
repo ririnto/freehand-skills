@@ -1,6 +1,6 @@
 ---
 name: principle-guard-the-context-window
-description: Reduce bulk artifacts to relevant evidence.
+description: "Apply when context is filling up: large outputs, long files, repeated reads, fan-out planning. Route bulk to subagents; keep summaries in the main thread, not raw payloads."
 disable-model-invocation: true
 ---
 
@@ -9,7 +9,4 @@ disable-model-invocation: true
 **Why:** Context overflow degrades reasoning quality, creates compression artifacts, and halts progress.
 
 **Pattern:**
-
 - **Size phases and cap scope.** Limit files per phase, set turn budgets, account for mechanism costs.
-- Query artifacts locally for counts and representative failures. Return source locations, not the entire trace.
-- Keep a short list of verified facts, open hypotheses and invalidated evidence. Reopen only what a new decision requires.

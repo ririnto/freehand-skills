@@ -38,8 +38,6 @@ Open only the matching file. Links resolve from this index. The same names work 
 
 ## Coordination
 
-- [main-agent-contract](../main-agent-contract/SKILL.md): Coordinate ownership, scope and evidence across work items.
-- [subagent-context](../subagent-context/SKILL.md): Prepare or follow a bounded assignment and return reproducible evidence.
 - [swarm](../swarm/SKILL.md): Partition independent work and check the integrated result.
 - [arena](../arena/SKILL.md): Compare competing implementations against a fixed set of checks.
 - [figure-it-out](../figure-it-out/SKILL.md): Design a verifiable workflow when no existing playbook fits.

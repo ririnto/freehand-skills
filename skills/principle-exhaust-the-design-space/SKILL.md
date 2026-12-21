@@ -1,10 +1,9 @@
 ---
 name: principle-exhaust-the-design-space
-description: Compare alternatives when there is no precedent.
+description: "Apply when facing a novel UI interaction or architectural decision with no precedent in the codebase. Build 2-3 competing prototypes and compare side by side before committing."
 disable-model-invocation: true
 ---
 
 # Exhaust the Design Space
 
-For an unfamiliar decision, build two or three distinct alternatives against the same input. Record how each handles the hardest case and compare them side by side.
-Discard complexity that buys no observable difference. This also applies to product design decisions where user experience depends on feel, not logic.
+It also applies to product design decisions where user experience depends on feel, not logic.

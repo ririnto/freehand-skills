@@ -54,7 +54,7 @@ Use a code block for source syntax and the destination's math syntax for a rende
 
 ### Paragraph breaks
 
-#### Source: paragraph breaks
+#### Source
 
 ```markdown
 The cache expires after 60 seconds.
@@ -62,7 +62,7 @@ The cache expires after 60 seconds.
 Restart the service to apply the setting.
 ```
 
-#### Rendered: paragraph breaks
+#### Rendered
 
 The cache expires after 60 seconds.
 
@@ -70,7 +70,7 @@ Restart the service to apply the setting.
 
 ### List continuations
 
-#### Source: list continuations
+#### Source
 
 ```markdown
 1. Open the document.
@@ -81,7 +81,7 @@ Restart the service to apply the setting.
 5. Publish the update.
 ```
 
-#### Rendered: list continuations
+#### Rendered
 
 1. Open the document.
 2. Review the draft.
@@ -92,7 +92,7 @@ Restart the service to apply the setting.
 
 ### GitHub Alert
 
-#### Source: github alert
+#### Source
 
 ```markdown
 > [!IMPORTANT]
@@ -102,7 +102,7 @@ Restart the service to apply the setting.
 > Measure again if either changes.
 ```
 
-#### Rendered: github alert
+#### Rendered
 
 > [!IMPORTANT]
 >
@@ -147,7 +147,7 @@ Use short, parallel phrases for labels.
 For an additional sentence, start a continuation row in the same column and leave the preceding cells blank.
 Use this layout in place of `<br>` between sentences.
 
-### Source: table sentences
+### Source
 
 ```markdown
 | Condition | Expected behavior | Evidence |
@@ -156,7 +156,7 @@ Use this layout in place of `<br>` between sentences.
 | | | The check covered four concurrent requests. |
 ```
 
-### Rendered: table sentences
+### Rendered
 
 | Condition | Expected behavior | Evidence |
 | --- | --- | --- |

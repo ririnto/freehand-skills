@@ -2,11 +2,9 @@
 
 ## Sentence-per-line Markdown
 
-Outside tables, write one sentence per Markdown source line.
-Put one sentence in each list item.
-Use separate list items for additional sentences.
-Put at most one sentence in each table cell.
-Two cells on the same row may each contain a sentence.
+The repository's [`docs/prose-format` rule](https://github.com/ririnto/workgraph/blob/25e5f2ae1975bc81c1a83f06fa141257c5eb7581/rules/prose-format.ts) enforces one sentence per source line, one sentence per list item, one sentence per table cell, and continuation rows for additional cell sentences.
+The rule also reports common semicolon joins in prose.
+Keep Markdown mechanics in that rule and its [configuration](https://github.com/ririnto/workgraph/blob/25e5f2ae1975bc81c1a83f06fa141257c5eb7581/.markdownlint-cli2.jsonc).
 Put an additional sentence for a table cell in a continuation row with the preceding cells blank.
 Use continuation rows in place of HTML breaks such as `<br>`.
 
@@ -15,8 +13,6 @@ Use continuation rows in place of HTML breaks such as `<br>`.
 > Put a line containing only `>` after the Alert marker.
 > Leave a blank line between the Alert and the next block.
 
-Keep Markdown rules in Markdown lint and format tools.
-
 | Scenario | Contract | Evidence |
 | --- | --- | --- |
 | Cache limit | The application holds entries up to a configured limit. | A test records the cache size before the limit. |
@@ -24,6 +20,7 @@ Keep Markdown rules in Markdown lint and format tools.
 
 ## Markdown hidden notes
 
+When the project adopts these checks, use the [Markdownlint CLI2 setup](#adopt-markdownlint-cli2-checks) for `**/*.md`.
 The `comments/no-hidden-notes` rule flags parsed block and inline HTML comments in Markdown, including comments nested in Markdown lists and quotes.
 It ignores fenced and inline code, recognized Markdownlint and Prettier directives, and legal markers.
 For a template or generated marker with an actual consumer, set `allowed` to the exact comment body in that directory's lint config.
@@ -47,3 +44,35 @@ Non-matching content uses a legal marker and displays a comment as a code exampl
 
 Use `<!-- sample -->` as the marker in examples.
 ```
+
+## Adopt Markdownlint CLI2 checks
+
+Copy the [Markdown sample](https://github.com/ririnto/workgraph/tree/25e5f2ae1975bc81c1a83f06fa141257c5eb7581/skills/development/assets/markdown/) with its [hidden configuration file](https://github.com/ririnto/workgraph/blob/25e5f2ae1975bc81c1a83f06fa141257c5eb7581/skills/development/assets/markdown/.markdownlint-cli2.jsonc) and lockfile, excluding any local `node_modules/`.
+Use a Node runtime that supports type stripping.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm check
+```
+
+The sample checks hidden HTML notes and unused or duplicate link definitions.
+In an existing project, merge the selected `config` entries and preserve existing globs, ignores, and directives.
+If adopting the hidden-note check, copy `rules/comments.ts` and add its path to `customRules`.
+Check conforming and violating Markdown with the consumer's normal read-only command.
+
+## Reuse a Markdownlint rule
+
+When the project adopts an external rule, use [Markdownlint CLI2 custom rules](https://github.com/DavidAnson/markdownlint-cli2#markdownlint-cli2jsonc) to load it from the project's development dependencies.
+For example, [markdownlint-rule-relative-links](https://github.com/theoludwig/markdownlint-rule-relative-links) checks local paths and Markdown heading links.
+Install it with the project's package manager.
+From the [repository configuration](https://github.com/ririnto/workgraph/blob/25e5f2ae1975bc81c1a83f06fa141257c5eb7581/.markdownlint-cli2.jsonc), merge only the `markdownlint-rule-relative-links` entry in `customRules` and the `relative-links` settings.
+Set `root_path` relative to the lint working directory only if you want to check links that start with `/`.
+
+Run the project's normal read-only Markdownlint CLI2 command against Markdown that links to a present file and Markdown that links to a missing file.
+Keep the rest of the project's enabled rules and file selection.
+Check compatibility with the project's Node runtime and Markdownlint CLI2.
+The package checks Markdown links and images, not equivalent raw HTML.
+An existing path is not proof that a skill link points inside the distributed plugin.
+
+Use the [copy guide](https://github.com/ririnto/workgraph/blob/25e5f2ae1975bc81c1a83f06fa141257c5eb7581/docs/copy-markdown-rules.md) for prose checks and ASCII tree markers.
+Keep project checks for skill package boundaries and authored table separators.

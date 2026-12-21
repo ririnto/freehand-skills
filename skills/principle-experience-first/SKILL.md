@@ -1,6 +1,6 @@
 ---
 name: principle-experience-first
-description: Resolve product tradeoffs from the user's experience.
+description: "Apply when product, UX, or feature-scope tradeoffs come up. Choose user delight over implementation convenience; ship fewer polished features over more rough ones."
 disable-model-invocation: true
 ---
 

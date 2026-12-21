@@ -1,6 +1,6 @@
 ---
 name: create-formal-verification-skill
-description: Generate and prove a project-local verification skill tied to actual code.
+description: "Generate a project-local skill that formally verifies the code where a bug costs the most and tests reach the least, in any language, with whichever verification tool fits. Use for /create-formal-verification-skill, \"model-check this race\", \"prove this invariant\", or when concurrency, retries, state machines, parsers, or unsafe code need more than tests."
 disable-model-invocation: true
 ---
 
@@ -15,8 +15,6 @@ Answer from the codebase, and ask the user only what you cannot observe. If the 
 A good target is a promise the code makes, where a break harms users and tests rarely reach the case that breaks it. Choose the strongest such target in the repo, not the one that is easiest to verify.
 
 ## Let the question choose the tool
-
-For a TLA+ transition graph or a Lean proof graph, read [statechart](../statechart/SKILL.md) before interpreting or drawing it.
 
 Pick the tool that answers the question at the lowest cost: a model checker, a proof assistant, an SMT-backed verifier, or another tool. Whether events can happen in a bad order usually suits a model checker over a small model of the design, and TLA+ is the default for that in any language. Whether the code itself behaves for every input, as with memory safety, overflow, or a data-structure invariant, usually suits a verifier that runs on the code. If no verifier runs on this language, say so, and test the real code with generated inputs, not a hand model of the function. A property that must hold at every size, where a bound is not enough, can need a proof. Prefer a tool that the repo's developers can install and run, and tell the user why you chose it.
 
@@ -34,22 +32,25 @@ Pick the tool that answers the question at the lowest cost: a model checker, a p
 
 Write a project-local skill with frontmatter that names the area and says when to use it. Without frontmatter, the skill never registers. From the skill alone, the next agent must be able to tell whether a change touches the verified code, run the check, tell a real bug from a modeling error, and update the verification when a change is intended. Put the coverage record and the sync commit in the skill, and tell the next agent to move the sync commit forward only after it confirms that the verification describes the code at the new commit. Use this repo's real commands, paths, and nouns, and leave no placeholders.
 
-Write `.agents/skills/formal-verification/SKILL.md` in the target project unless an equivalent local entry already exists.
-This distributed creator keeps its own name, `create-formal-verification-skill`.
-Do not install a second copy of this creator there. For additional properties extend the existing local entry and its relative references.
-Give the generated skill a short name, a trigger naming the covered subsystem and explicit invocation policy. Link it from the project's change procedures.
+If the check is a TLA+ model, tell the next agent to read every result with FreeHand's [`/statechart`](../statechart/SKILL.md) skill. It shows each invariant violation the checker finds as its shortest path in plain words. When the check passes, `/statechart` draws a chart of how the system moves between states. Refer to `/statechart` by name. Its commands, options, and file paths change between releases and machines, so copy none of them into the generated skill or its scripts.
 
-## Use the bundled example as a starting point
+Write the generated skill as `.agents/skills/formal-verification/SKILL.md` in the target project.
+Extend an existing equivalent skill rather than creating a second one.
+Do not copy this creator into the target project.
 
-Read [the gate example](references/gate/README.md). Run `pnpm check` from this creator's directory to check the example only.
-These files illustrate a publication protocol, not evidence about the target project. Copy only the necessary scripts, configuration and assets, never dependencies, caches or the creator instructions.
-Use the project's package manager. Resolve catalog references against its workspace or use the pinned source versions when standalone. Include Node 24 and the selected verification CLI in the setup.
+For Lean and TLA+, pin the CLI as a development dependency in the target project's verification setup.
+Use its workspace catalog when present.
 
-- Keep each proof and its Lake manifest in `assets/<area>/`. Run `lean-verify --project` with the absolute project path. Check that the returned project is the intended one, not an environment override.
-- For protocols put the module and configuration in `references/<area>/`. Use `tlaplus check` with an explicit config. Preserve failure status and the original trace. Do not render a stale graph on failure.
-- Place adapters in `scripts/<area>/` and share rendering code. The example decoder expects three single-field states and word labels. Replace those assumptions with the target schema and test unknown records.
-- Bundle the actual target commands and artifact locations so reruns need no other installed skill.
-- In each coverage README pair the promise and harm with code locations, atomic steps, bounds, assumptions, excluded behavior, tested revision, reproduction and negative control.
+- Lean: install `@lean-plugin/cli` and run `lean-verify --project "$PWD/path/to/lake-project"` from the target repository.
+  Use the intended absolute Lake root and inspect the reported project and status.
+  An unavailable macOS or Linux sandbox is not a passing proof.
+- TLA+: install `@tlaplus-plugin/cli` and run `tlaplus check path/to/Model.tla --config path/to/Model.cfg`.
+  Preserve TLC's exit status and original counterexample.
+  Do not render a previous passing graph after a failure.
+
+The [bundled gate](references/gate/README.md) illustrates both tools.
+Resolve this `SKILL.md` symlink to its canonical file in the bundle checkout before reading the example.
+The example is not evidence about the target.
 
 ## Prove it before you hand off
 
@@ -57,4 +58,4 @@ Follow the generated skill once, as the next agent would, on a scratch change th
 
 ## Hand off
 
-Tell the user what you verified, which tool you used and why, the bounds, what the check found in plain words, how to run it, and what it does not cover. Suggest a second target only if you found a close one. Point the user at [maintenance](../maintain-formal-verification-skill/SKILL.md) for bringing the verification back in line after changes that did not recheck it.
+Tell the user what you verified, which tool you used and why, the bounds, what the check found in plain words, how to run it, and what it does not cover. Suggest a second target only if you found a close one. Point the user at [`/maintain-formal-verification-skill`](../maintain-formal-verification-skill/SKILL.md) for bringing the verification back in line after changes that did not recheck it.

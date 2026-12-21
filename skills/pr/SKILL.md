@@ -7,16 +7,11 @@ metadata:
     author: Dex Horthy
     organisation: Humanlayer
     url: "https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md"
-disable-model-invocation: true
 ---
 
-# PR
+Read the [formal and runtime evidence guide](../development/references/runtime-formal-evidence.md) when the change touches a verified behavior.
 
-Use this template for writing the PR body.
-If the repository requires a different template, use its headings and put these sections' content in the corresponding fields.
-Read the full outgoing change against its target base and omit private details.
-When evaluating visual, execution, or proof evidence, read [runtime and formal evidence](../development/references/runtime-formal-evidence.md) for the section that matches the claim.
-Drafting does not authorize publication. For an authorized publication, read [delivery](../delivery/SKILL.md).
+Use this template for writing the PR body:
 
 ```markdown
 ## Summary

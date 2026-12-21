@@ -1,13 +1,10 @@
 ---
 name: principle-encode-lessons-in-structure
-description: Enforce a recurring lesson at the earliest reliable boundary.
+description: "Apply when you catch yourself writing the same instruction a second time, or notice a recurring correction. Encode the rule as a lint, metadata flag, runtime check, or script instead of more text."
 disable-model-invocation: true
 ---
 
 # Encode Lessons in Structure
-
-For a recurring correction, find the earliest boundary that can make it impossible. Prefer a type, schema or automated check to a second instruction.
-Verify a failing example and a nearby allowed case before adopting a rule.
 
 If the lesson needs judgment and cannot be encoded, make the instruction more prominent and add an example of the failure mode.
 

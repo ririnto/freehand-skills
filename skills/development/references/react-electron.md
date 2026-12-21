@@ -9,9 +9,19 @@ Use `useSyncExternalStore` with a working unsubscribe function for external stor
 Put remaining synchronization behind the integration API that owns setup, cleanup, and retries.
 Verify resubscription, stale results, unmount cleanup, and duplicate execution as applicable.
 
-An optional product-layer Oxlint override can use `eslint/no-restricted-imports` to reject named `useEffect` imports and default and namespace React imports that expose it.
+For React projects, extend the core Oxlint preset with `ultracite/oxlint/react`.
+Verify that `react/set-state-in-effect` flags synchronous state updates in effects.
+Check that `react/exhaustive-effect-dependencies` reports both missing and extra dependencies.
+For a missing Hook dependency, check that `react/exhaustive-deps` emits `react-hooks(exhaustive-deps)` in JSON output.
+Run the same checks with complete dependency lists and values derived during render.
+Add explicit rules only for checks the installed preset leaves inactive.
+
+For ESM product code with the automatic JSX runtime and an integration boundary, use the [React profile](https://github.com/ririnto/workgraph/blob/25e5f2ae1975bc81c1a83f06fa141257c5eb7581/skills/development/assets/nodejs/react.config.ts).
+It includes the React preset, so extend the core config with the profile once.
+The profile also checks autofocus, forwarded refs, array index keys, and unknown DOM properties across React modules.
+Match the override to the product source paths and keep integration modules under the preset.
+The override uses `eslint/no-restricted-imports` to reject named `useEffect` imports and default and namespace React imports that expose it.
 Use named imports for other React APIs and types.
-Use the project's React Hooks lint, such as `eslint-plugin-react-hooks`, in integration modules that own effects.
 Use resolver checks or the project's import policy for wrappers, CommonJS loading, computed loads, and other indirect access.
 Verify that product imports cannot reach a raw effect through the integration API.
 
@@ -46,6 +56,7 @@ Expose process capabilities via a narrow preload bridge and IPC.
 Validate messages where they cross the boundary.
 Keep blocking main-process work out of the renderer and verify the affected user interaction through its normal entry point.
 
+Copy the [Dependency Cruiser config](https://github.com/ririnto/workgraph/blob/25e5f2ae1975bc81c1a83f06fa141257c5eb7581/skills/development/assets/nodejs/.dependency-cruiser.json) into the consumer root and merge its entries with existing rules.
 Set the actual main and renderer roots, include both roots and shared modules in the scan, and configure the TypeScript or bundler resolver used by the project.
 Install a TypeScript release supported by the project's Dependency Cruiser version and check its reported module count.
 The rules reject resolved direct and transitive imports between `electron-renderer/` and `electron-main/`, including via shared barrels and type-only edges.

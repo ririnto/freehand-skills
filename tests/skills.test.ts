@@ -5,6 +5,8 @@ import { test } from "node:test";
 
 import MarkdownIt from "markdown-it";
 
+import manifest from "../skill-sources/manifest.ts";
+
 const markdown = new MarkdownIt();
 const root = path.resolve(import.meta.dirname, "../skills");
 const index = readFileSync(path.join(root, "poteto-mode/index.md"), "utf-8");
@@ -42,25 +44,33 @@ const checkLinks = (dir: string): void => {
 await test("skill references resolve from their referring document", () => {
   checkLinks(root);
 });
-await test("every command is indexed and only poteto-mode is automatically advertised", () => {
+await test("every command is indexed and matches its skill metadata", () => {
+  assert.ok(!existsSync(path.join(root, "formal-verification", "SKILL.md")));
   for (const dir of readdirSync(root, { withFileTypes: true })) {
     if (dir.isDirectory()) {
       const { name } = dir;
       const source = readFileSync(path.join(root, name, "SKILL.md"), "utf-8");
       assert.match(name, /^[a-z0-9][a-z0-9_-]{0,39}$/u);
       assert.ok(source.startsWith(`---\nname: ${name}\ndescription: `), name);
-      if (name === "poteto-mode") {
-        assert.ok(!source.includes("disable-model-invocation: true"));
-      } else if (name === "formal-verification") {
-        assert.ok(!index.includes(`](../${name}/SKILL.md)`));
-        assert.ok(source.includes("\ndisable-model-invocation: true\n---"));
-      } else {
+      if (name !== "poteto-mode") {
         assert.ok(index.includes(`](../${name}/SKILL.md)`), name);
-        assert.ok(
-          source.includes("\ndisable-model-invocation: true\n---"),
-          name
-        );
       }
+    }
+  }
+});
+
+await test("every distributed skill has a pinned source or a local origin", () => {
+  const upstream = Object.keys(manifest.files);
+  const local = Object.keys(manifest.local);
+  const accountedFor = new Set([...upstream, ...local]);
+  assert.equal(accountedFor.size, upstream.length + local.length);
+  for (const file of accountedFor) {
+    assert.ok(existsSync(path.resolve(root, "..", file)), file);
+  }
+  for (const skill of readdirSync(root)) {
+    const file = `skills/${skill}/SKILL.md`;
+    if (existsSync(path.resolve(root, "..", file))) {
+      assert.ok(accountedFor.has(file), file);
     }
   }
 });

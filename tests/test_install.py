@@ -18,13 +18,21 @@ class Installation(unittest.TestCase):
             home = Path(tmp)
             dest = home / 'skills'
             dest.mkdir()
-            old = dest / 'formal-verification'
-            old.symlink_to(SKILLS / old.name)
+            gone = dest / 'missing skill'
+            gone.symlink_to(SKILLS / gone.name)
+            hidden = dest / '.missing skill'
+            hidden.symlink_to('../missing target')
+            local_file = dest / 'notes.txt'
+            local_file.write_text('keep')
+            live = dest / 'live link'
+            live.symlink_to(local_file.name)
             for _ in range(2):
                 subprocess.run([ROOT / 'install.sh'], cwd=home, check=True)
-            self.assertFalse(old.is_symlink())
-            self.assertFalse(old.exists())
-            expected = {f.parent.name for f in SKILLS.glob('*/SKILL.md') if f.parent.name != 'formal-verification'}
+            self.assertFalse(gone.is_symlink())
+            self.assertFalse(hidden.is_symlink())
+            self.assertTrue(live.is_symlink())
+            self.assertEqual(local_file.read_text(), 'keep')
+            expected = {f.parent.name for f in SKILLS.glob('*/SKILL.md')}
             reserved = {*ui.COMMANDS, *server.PAGE_COMMANDS}
             commands = usercommands.available(home, project=False, taken=reserved)
             self.assertEqual({c['name'] for c in commands if c['kind'] == 'skill'}, expected)
@@ -33,7 +41,8 @@ class Installation(unittest.TestCase):
                 with self.subTest(skill=name):
                     path = dest / name / 'SKILL.md'
                     self.assertEqual(path.resolve(strict=True), SKILLS / name / 'SKILL.md')
-                    self.assertEqual(str(path) in context, name == 'poteto-mode')
+                    header = path.read_text().split('---', 2)[1].splitlines()
+                    self.assertEqual(str(path) in context, 'disable-model-invocation: true' not in header)
                     message = usercommands.expand(home, f'/{name} example task', project=False, taken=reserved)
                     self.assertIn(str(path), message)
                     self.assertTrue(message.endswith('example task'))
@@ -62,19 +71,13 @@ class Installation(unittest.TestCase):
                     target = (entry.parent / relative).resolve(strict=True)
                     self.assertEqual(target, (SKILLS / name / relative).resolve(strict=True))
 
-    def test_project_local_skill_is_explicit_only(self):
-        local = ROOT / '.agents/skills/formal-verification/SKILL.md'
-        self.assertEqual(local.resolve(strict=True), SKILLS / 'formal-verification/SKILL.md')
+    def test_creator_ships_without_a_generated_skill(self):
         reserved = {*ui.COMMANDS, *server.PAGE_COMMANDS}
         with TemporaryDirectory() as tmp, patch.dict(os.environ, {'FREEHAND_HOME': tmp}):
             commands = usercommands.available(ROOT, project=True, taken=reserved)
-            command = next(c for c in commands if c['name'] == 'formal-verification')
-            self.assertEqual(command['kind'], 'skill')
-            self.assertEqual(Path(command['path']).resolve(strict=True), local.resolve(strict=True))
-            message = usercommands.expand(ROOT, '/formal-verification check the fixtures', project=True, taken=reserved)
-            self.assertIn(command['path'], message)
-            self.assertTrue(message.endswith('check the fixtures'))
-            self.assertNotIn('formal-verification', session.context_block(ROOT, project=True, mcp_names=[]))
+            names = {command['name'] for command in commands}
+            self.assertIn('create-formal-verification-skill', names)
+            self.assertNotIn('formal-verification', names)
 
     def test_installer_preserves_the_targets_formal_verification_skill(self):
         with TemporaryDirectory() as tmp:
@@ -86,6 +89,13 @@ class Installation(unittest.TestCase):
             subprocess.run([ROOT / 'install.sh', dest], check=True)
             self.assertEqual(skill.read_text(), 'project verification')
             self.assertTrue((dest / 'poteto-mode').is_symlink())
+            owned = dest / 'custom skill'
+            owned.symlink_to(dest / 'formal-verification')
+            missing = dest / 'missing skill'
+            missing.symlink_to('missing target')
+            subprocess.run([ROOT / 'install.sh', dest], check=True)
+            self.assertEqual(owned.readlink(), dest / 'formal-verification')
+            self.assertTrue(missing.is_symlink())
 
     def test_installer_repoints_existing_links_without_touching_their_targets(self):
         with TemporaryDirectory(prefix='skill checkout ') as tmp:

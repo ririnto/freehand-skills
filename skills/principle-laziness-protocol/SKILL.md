@@ -1,6 +1,6 @@
 ---
 name: principle-laziness-protocol
-description: Keep a small diff and one source of decisions.
+description: "Apply when refactoring, evaluating diff size, or tempted to add abstractions, layers, or signal threading. Bias toward deletion and the smallest change that solves the problem."
 disable-model-invocation: true
 ---
 

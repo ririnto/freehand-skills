@@ -29,15 +29,13 @@ Count the companion object declaration as a whole at slot 1.
 
 ## Declarations and documentation
 
-Use multiline KDoc when an effectively public or protected declaration has a caller contract beyond its signature.
 Account for enclosing `internal` and `private` scopes when determining visibility.
-Put `/**` and `*/` on separate lines, with meaningful sentences on `*` lines.
+When writing KDoc, put `/**` and `*/` on separate lines, with meaningful sentences on `*` lines.
 Move top-level `val` and `fun` declarations into a class or object.
 Give class, object, and companion object properties explicit types.
 Use `val` for bindings that do not require reassignment.
 Minimize `var` and `Mutable*` types.
 Scope necessary mutation to `buildList`, `buildSet`, and `buildMap` builders.
-Leave no blank lines in function bodies except between test components or where configured lint requires them.
 When a call returns a generic type, prefer declaring the variable's type so the initializer can infer its type arguments.
 For example, prefer `val captured: CapturingSlot<String> = slot()` to `val captured = slot<String>()`.
 Preserve the exact type, nullability, variance, overload selection, and inference.
@@ -69,6 +67,9 @@ Use the captured non-null value instead of rereading a nullable property when it
 Keep required validation and failure behavior explicit.
 Rewrite an else-terminated `if` chain as `when` when every branch yields a value.
 Prefer subject-based `when` and map branches to value comparisons where they apply.
+Follow the project's ktlint settings for blank lines between `when` branches.
+With the bundled settings, separate every pair of branches if any branch has a multiline condition, a multiline result or a leading comment.
+Otherwise, omit blank lines between branches.
 Treat `when (expression) { true -> … else -> … }` as a valid subject form.
 When a branch would consist only of `return` or `Unit`, the chain is not value-terminated.
 Keep or roll back to `if` without that branch.
@@ -102,6 +103,7 @@ Keep Java methods when no Kotlin equivalent satisfies the contract.
 ## Tooling
 
 For authorized Kotlin lint automation, prefer ktlint built-in rules.
+For unused imports and body comments, see the [adoptable Kotlin lint checks](#kotlin-body-comments).
 For that automation, use ktlint's supported custom-rule API when built-ins cannot express a safe requirement.
 Verify compatibility with the project's ktlint version before implementing custom rules or fixes.
 Check Kotlin, Gradle, JVM, ktlint engine, and plugin compatibility together before selecting versions.
@@ -113,15 +115,71 @@ Restrict syntax-only import rules to type references and leave expression receiv
 Verify resolution beyond the current file before accepting import fixes from rules without compiler symbol information.
 Review import conversion and control-flow changes for semantic equivalence.
 
+### Adopt ktlint checks
+
+For a fresh project, copy the bundled [Kotlin .editorconfig](https://github.com/ririnto/workgraph/blob/25e5f2ae1975bc81c1a83f06fa141257c5eb7581/skills/development/assets/gradle/.editorconfig) to the consumer root.
+The standard ktlint rules can run independently.
+For an existing project, merge only the selected entries into its Kotlin section and retain its other rules and formatter settings.
+The [ktlint 2.0.0 documentation](https://github.com/ktlint/ktlint/blob/2.0.0/documentation/release-latest/docs/install/cli.md#rule-configuration-editorconfig) describes normal EditorConfig lookup.
+
+For a standalone project, copy the whole Kotlin sample from the directory containing its [root build](https://github.com/ririnto/workgraph/blob/25e5f2ae1975bc81c1a83f06fa141257c5eb7581/skills/development/assets/gradle/build.gradle.kts).
+Include the [wrapper](https://github.com/ririnto/workgraph/blob/25e5f2ae1975bc81c1a83f06fa141257c5eb7581/skills/development/assets/gradle/gradlew), the [default catalog](https://github.com/ririnto/workgraph/blob/25e5f2ae1975bc81c1a83f06fa141257c5eb7581/skills/development/assets/gradle/gradle/libs.versions.toml), the [buildSrc build](https://github.com/ririnto/workgraph/blob/25e5f2ae1975bc81c1a83f06fa141257c5eb7581/skills/development/assets/gradle/buildSrc/build.gradle.kts), and its complete sources and [provider registration](https://github.com/ririnto/workgraph/blob/25e5f2ae1975bc81c1a83f06fa141257c5eb7581/skills/development/assets/gradle/buildSrc/src/main/resources/META-INF/services/io.github.ktlint.core.cli.ruleset.core.api.RuleSetV2Provider).
+Keep the bundled [MIT notice](https://github.com/ririnto/workgraph/blob/25e5f2ae1975bc81c1a83f06fa141257c5eb7581/skills/development/assets/gradle/LICENSE), [Apache-2.0 license](https://github.com/ririnto/workgraph/blob/25e5f2ae1975bc81c1a83f06fa141257c5eb7581/skills/development/assets/gradle/LICENSE-APACHE), and [attribution](https://github.com/ririnto/workgraph/blob/25e5f2ae1975bc81c1a83f06fa141257c5eb7581/skills/development/assets/gradle/NOTICE).
+Use JDK 21 or later.
+The sample retains [Gradle 9.9.4](https://docs.gradle.org/9.9.4/release-notes.html) for its security fixes.
+This is newer than the [maximum fully supported Gradle version for Kotlin 2.5.0](https://kotlinlang.org/docs/gradle-configure-project.html#apply-the-plugin), 9.8.1.
+
+```sh
+./gradlew ktlintCheck
+```
+
+Gradle builds `buildSrc` before the sample and the root build adds its managed output to ktlint's worker classpath via `ktlintRuleset`.
+When merging into an existing Gradle project, keep its own catalog and settings, merge only the needed entries from the sample, and attach the ruleset via the existing plugin configuration.
+Use the same ktlint version for the worker and the compile-only API dependencies.
+For [ktlint 2.x](https://ktlint.github.io/ktlint/2.0.0/api/migrate-to-ktlint-2.x/), register `lint.rules.LintRules` as a `RuleSetV2Provider` and remove the old service entry.
+Run the consumer's normal lint command on both a conforming source and a violation.
+
+## Kotlin body comments
+
+The `comments:no-body-comments` rule flags loose line, block, and unattached KDoc comments inside function bodies and lambdas.
+It preserves KDoc attached to declarations and known IDE, formatter, region, ktlint, and legal markers.
+The built-in `standard:no-unused-imports` rule checks a separate dead-source case.
+Keep imports required for name resolution and review deletion suggestions from syntax-only checks.
+
+Matching code in `Labels.kt` has a line comment inside a lambda.
+
+```kotlin
+object Labels {
+    fun trim(names: List<String>): List<String> =
+        names.map { name ->
+            // The old adapter used to trim here.
+            name.trim()
+        }
+}
+```
+
+The same file passes the comments rule after removing the obsolete note.
+A raw string whose content resembles a comment also passes.
+
+```kotlin
+object Labels {
+    val example: String = """/* text */"""
+
+    fun trim(names: List<String>): List<String> = names.map(String::trim)
+}
+```
+
+The rule supplies diagnostics without moving or deleting code.
+
 ## Kotest
 
 ### Specs
 
-Share immutable fixtures only when reuse is required and sharing preserves behavior.
-Keep per-test state local and preserve initialization order, parallel isolation, and captured values.
-A `val` binding alone does not make its referenced object immutable or safe to share.
-Expose injected dependencies through explicit parameters or appropriate extension functions.
-Keep stateful fixtures scoped to their required lifecycle.
+Move every named helper from `FunSpec` registration, `context` and `test` blocks into the spec's private companion object.
+Keep it a function, using a private member extension when the operation has a natural receiver.
+Pass clients and injected Spring dependencies explicitly as parameters or receivers.
+Use companion factories for fresh fixture data and keep mutable state out of the companion.
+Preserve fixture lifetimes, initialization order and parallel isolation.
 
 ### Assertions
 
@@ -141,7 +199,6 @@ Use an existing infix assertion when its explicit receiver is natural and the AP
 For example, `collection shouldHaveSize 1` keeps an existing collection receiver explicit.
 Inside `assertSoftly(subject)`, use implicit-receiver calls such as `shouldHaveSize(1)`.
 Do not add helpers or explicit `this` receivers only to create infix syntax.
-Soft assertions intentionally aggregate supported failures and do not preserve fail-fast behavior.
 Keep prerequisite assertions outside a soft group when later checks depend on their success.
 Use only assertions documented as compatible with the project's Kotest version.
 Unsupported Kotest assertions and third-party assertions can fail immediately and prevent later checks from running.
@@ -150,7 +207,6 @@ Preserve receiver binding in nested groups and qualify a receiver only when need
 Keep assertions that depend on coroutine work inside the group after that work completes.
 Await structured child work in the surrounding coroutine scope.
 Verify assertion-context propagation for the project's Kotest version when assertions cross coroutine dispatchers or context boundaries.
-Inline single-use values, including an `assertSoftly` subject, only when readability, setup timing, effects, evaluation order, resource lifetime, mock verification order, and fixture isolation remain unchanged.
 
 This example uses the consumer's Kotest runner and assertions dependencies.
 
