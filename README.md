@@ -4,7 +4,7 @@ Browse the [skill index](SKILLS.md) for the available FreeHand slash commands.
 
 ## Install
 
-Use macOS or Linux with Node.js 24 and pnpm 12.30.1.
+Use macOS or Linux with the Node.js and pnpm versions in [package.json](package.json).
 
 1. Clone the repository and install its dependencies.
 

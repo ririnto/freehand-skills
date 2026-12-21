@@ -9,32 +9,14 @@ Use `useSyncExternalStore` with a working unsubscribe function for external stor
 Put remaining synchronization behind the integration API that owns setup, cleanup, and retries.
 Verify resubscription, stale results, unmount cleanup, and duplicate execution as applicable.
 
-For React projects, extend the core Oxlint preset with `ultracite/oxlint/react`.
+## React Compiler and product boundaries
 
-| Case | Expected diagnostic |
-| --- | --- |
-| Synchronous state update in an effect | `react/set-state-in-effect` |
-| Missing or extra effect dependency | `react/exhaustive-effect-dependencies` |
-| Missing Hook dependency | `react/exhaustive-deps` emits `react-hooks(exhaustive-deps)` in JSON output. |
+Extend the core Oxlint config with the [React profile](../assets/nodejs/react.config.ts) for ESM projects using the automatic JSX runtime.
+Match the product override to your source paths and keep integration modules under the preset.
+Check that wrappers and re-exports cannot bypass the boundary.
 
-Run the same checks with complete dependency lists and values derived during render.
-Add explicit rules only for checks the installed preset leaves inactive.
-
-For ESM product code with the automatic JSX runtime and an integration boundary, use the [React profile](../assets/nodejs/react.config.ts).
-It includes the React preset, so extend the core config with the profile once.
-The profile also checks autofocus, forwarded refs, array index keys, and unknown DOM properties across React modules.
-Match the override to the product source paths and keep integration modules under the preset.
-The override uses `eslint/no-restricted-imports` to reject named `useEffect` imports and default and namespace React imports that expose it.
-Use named imports for other React APIs and types.
-Use resolver checks or the project's import policy for wrappers, CommonJS loading, computed loads, and other indirect access.
-Verify that product imports cannot reach a raw effect through the integration API.
-
-| File | Import | Result |
-| --- | --- | --- |
-| `src/product/panel.tsx` | `import { useEffect as sync } from "react"` | Fail |
-| | `import * as React from "react"` | Fail |
-| | `import { useState } from "react"` | Pass |
-| Approved `src/integrations/store.ts` | Direct effect import | Pass |
+[React Compiler linting](https://oxc.rs/blog/2026-08-18-react-compiler-support) does not enable build-time memoization.
+If you enable the transform, verify the production build separately.
 
 ## Scheduled work
 
@@ -45,25 +27,8 @@ For server state already managed by TanStack Query, use `refetchInterval` when p
 Use `AbortSignal.timeout` for supported request deadlines and combine it with the owning cancellation signal when the request must stop on teardown.
 Record the trigger and verify ordering, cancellation, teardown, and behavior under repeated starts.
 
-The same Oxlint override uses `eslint/no-restricted-globals` for these calls, including static access through `window`, `globalThis` and `self`:
-
-- `setTimeout`
-- `setInterval`
-- `requestAnimationFrame`
-- `requestIdleCallback`
-
-Apply it to the owned product source paths, including eligible JS and TS extensions.
-Check destructuring, object aliases, computed names, and alternative schedulers in review or through project-specific checks.
-Keep an exact list of permitted integration and scheduler entry files in the consumer's config or architecture record.
-Cover all other product files with the check and verify one blocked product use and one allowed integration use.
-Give each exception a named owner, a required external effect, and a teardown check.
-
-| File | Scheduling example | Result |
-| --- | --- | --- |
-| `src/product/panel.tsx` | `window.requestAnimationFrame(draw)` | Fail |
-| | `setTimeout(refresh, 250)` | Fail |
-| | `onClick={refresh}` | Pass |
-| Approved `src/integrations/scheduler.ts` | Direct browser timer | Pass |
+Check indirect scheduling through aliases, destructuring or computed names in review.
+Verify that product modules cannot schedule work directly and that each approved adapter cancels work on teardown.
 
 ## Electron process imports
 
@@ -77,11 +42,7 @@ Keep blocking main-process work out of the renderer and verify the affected user
 3. Configure the TypeScript or bundler resolver used by the project.
 4. Install a TypeScript release supported by the project's Dependency Cruiser version and check its reported module count.
 
-The rules reject resolved direct and transitive imports between `electron-renderer/` and `electron-main/`, including via shared barrels and type-only edges.
-Use separate bridge and shared modules for permitted edges.
-If preload must access a process-specific helper, record the exact allowed bridge entry and edge in the consumer's graph rules and test both that edge and a forbidden renderer edge.
-Exercise a resolved alias and an allowed shared contract before relying on the graph.
-Validate unresolved or computed loads and runtime IPC separately for the consumer's actual build.
+Exercise a forbidden import through a shared barrel and an allowed shared contract.
+Check aliases and type-only imports as well.
 
-From `electron-renderer/view.ts`, importing `../electron-main/store` fails, including when a shared barrel re-exports it.
-Importing a process-neutral contract from `../shared/messages` passes.
+Validate unresolved or computed loads and runtime IPC separately for the consumer's actual build.
