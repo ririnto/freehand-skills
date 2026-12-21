@@ -65,6 +65,15 @@ class Installation(unittest.TestCase):
     def test_project_local_skill_is_explicit_only(self):
         local = ROOT / '.agents/skills/formal-verification/SKILL.md'
         self.assertEqual(local.resolve(strict=True), SKILLS / 'formal-verification/SKILL.md')
+        for relative in (
+            'package.json',
+            'tsconfig.json',
+            'assets/gate/Gate.lean',
+            'references/gate/Gate.tla',
+            'references/gate/Gate.cfg',
+            'scripts/gate/gate.ts',
+        ):
+            self.assertTrue((local.parent / relative).is_file(), relative)
         reserved = {*ui.COMMANDS, *server.PAGE_COMMANDS}
         with TemporaryDirectory() as tmp, patch.dict(os.environ, {'FREEHAND_HOME': tmp}):
             commands = usercommands.available(ROOT, project=True, taken=reserved)

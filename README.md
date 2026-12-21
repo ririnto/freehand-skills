@@ -44,14 +44,14 @@ Project skills can shadow user skills. User commands and reserved commands can t
 ## Verification
 
 [The creator](skills/create-formal-verification-skill/SKILL.md) guides the agent to build a project-local check from the target's actual contracts.
-The [bundled gate](skills/create-formal-verification-skill/references/gate/README.md) is a worked example, not a proof of the user's application.
+The [bundled gate](skills/formal-verification/references/gate/README.md) is a worked example, not a proof of the user's application.
 TLC checks transitions, Mermaid validates syntax, Pele renders SVG and Lean checks a separate theorem.
 The project-local skill documents how to recheck these fixtures in this repository.
 Lean needs `sandbox-exec` on macOS or Bubblewrap on Linux. Allow first-run runtime downloads and unset `LEAN_PLUGIN_PROJECT` when verifying the example.
 
 ```sh
 pnpm check
-pnpm --dir skills/create-formal-verification-skill generate
+pnpm --dir skills/formal-verification generate
 ```
 
 The first command checks command metadata, local links, Markdown, Ultracite, types, both formal checks and diagram drift.

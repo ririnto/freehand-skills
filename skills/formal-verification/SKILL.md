@@ -16,7 +16,7 @@ From the repository root, run:
 pnpm check:formal
 ```
 
-The [publication gate](../create-formal-verification-skill/references/gate/README.md) names the property, model bounds, proof, and negative control.
+The [publication gate](references/gate/README.md) names the property, model bounds, proof, and negative control.
 TLC checks that the example cannot reach Live without going through Approved.
 Lean separately checks the same predecessor property for explicit steps.
 The check also verifies that the checked-in Mermaid and SVG are generated from the TLC result.

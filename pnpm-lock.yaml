@@ -261,7 +261,7 @@ importers:
         specifier: 'catalog:'
         version: 8.4.0(oxfmt@0.83.0)(oxlint@1.98.0(oxlint-tsgolint@7.1.2000))
 
-  skills/create-formal-verification-skill:
+  skills/formal-verification:
     devDependencies:
       '@lean-plugin/cli':
         specifier: 'catalog:'

@@ -41,7 +41,7 @@ Give the generated skill a short name, a trigger naming the covered subsystem an
 
 ## Use the bundled example as a starting point
 
-Read [the gate example](references/gate/README.md). Run `pnpm check` from this creator's directory to check the example only.
+Read [the gate example](../formal-verification/references/gate/README.md). From the bundle checkout run `pnpm --dir skills/formal-verification check` to check the example only.
 These files illustrate a publication protocol, not evidence about the target project. Copy only the necessary scripts, configuration and assets, never dependencies, caches or the creator instructions.
 Use the project's package manager. Resolve catalog references against its workspace or use the pinned source versions when standalone. Include Node 24 and the selected verification CLI in the setup.
 
