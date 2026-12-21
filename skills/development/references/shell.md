@@ -2,10 +2,10 @@
 
 ## Use portable shell syntax
 
-Keep syntax compatible with the script's declared shell and supported platforms.
-Default new portable scripts to POSIX `sh` unless the contract requires another shell.
+Prefer POSIX `sh` syntax in scripts and workflow `run` blocks.
+Keep the required shell when a portable rewrite would change behavior, including which pipeline failures reach the caller.
 Give every script that runs as an entry point a shebang for its interpreter.
-Use Bash-specific syntax only with a Bash shebang or in a file sourced exclusively by Bash.
+Use Bash syntax only in Bash scripts, files sourced exclusively by Bash or workflow steps that run under Bash.
 Keep Bash syntax compatible with the supported Bash versions.
 Quote expansions unless the shell syntax or required splitting calls for another form.
 Forward arguments with `"$@"`.
@@ -14,14 +14,21 @@ Preserve required exit status and meet functional requirements when changing con
 
 ## Inline variables
 
-Apply the [shared rule on single-use variables](../SKILL.md#shared-code-style) to shell assignments.
-Before inlining a command substitution, check evaluation order, exit status, and `errexit` behavior.
-A receiving command can mask a failure that a standalone assignment would return.
-Keep the assignment if inlining changes required behavior.
+Before inlining a command substitution in a script or workflow, check evaluation order, exit status and `errexit` behavior.
+For example, `echo "version=$(read_version)"` can succeed and write an empty value when `read_version` fails.
+Prefer the tool's own `key=value` output mode when available.
+Verify the successful output and confirm that a failed command returns a nonzero status without publishing a value.
 
-## Format embedded shell
+## Task commands
 
-Apply the shared inlining and block rules to shell commands in GitHub Actions `run: |-` blocks.
+In `Taskfile.yaml` and Poe, name checks by action and scope, using the tool's spelling as in `check:golangci-lint` and `check:test:promtool`.
+Keep names such as `fmt`, `build` and `generate` for other actions and preserve external command contracts.
+
+Prefer a supported tool option over an embedded program.
+Save the program in a native source file beside the owning tool and call it directly.
+Preserve arguments, standard streams, exit status, resource lifetimes and paths when moving it.
+Keep simple shell commands and literal data inline.
+
 Preserve the YAML block form and use the project's configured formatter or indentation convention.
 
 ## Handle failures
@@ -38,16 +45,22 @@ Do not use these short-circuit forms for those branches:
 
 Conditional expressions inside an `if` condition remain valid.
 Do not hide failures with `|| true`.
-Do not use shell redirection to send stdout, stderr, or both to `/dev/null`, including `> /dev/null`, `2> /dev/null`, `&> /dev/null`, or `>/dev/null 2>&1`.
-Preserve command errors and diagnostic output.
-An explicit command option such as `curl -o /dev/null` is allowed when discarding the response body to retrieve only the HTTP status.
+Keep stdout and stderr visible or capture long output in a task log and show the relevant lines.
+Do not redirect stdout or stderr to `/dev/null` with shell operators such as `>`, `2>` or `&>`.
+Merging streams with `2>&1` preserves both when the destination retains the output.
+Use a native status-only mode when the output is unnecessary and errors remain visible.
+
+For HTTP status checks, curl can discard the response body with `-o /dev/null`, `-o/dev/null`, `--output /dev/null`, `--output=/dev/null` or `--out-null` where supported.
+Keep diagnostics visible, preserve the exit status and keep sensitive response data out of logs.
+
 Add output only when it supplies information the command's own diagnostics do not provide.
 Use `if command; then` instead of testing `$?` after intervening work.
 
 ## Print messages
 
-Prefer `echo` for simple messages.
-Use `printf` for formatted output or text that can start with a hyphen or contain backslashes.
+Prefer `echo` for a simple line when it preserves the output and exit status.
+Use `printf` for formatting, escape sequences or exact output such as a NUL delimiter or no trailing newline.
+Use a fixed `printf` format when the text can start with a hyphen or contain backslashes.
 
 ## Use eval safely
 
@@ -60,9 +73,8 @@ Use null-delimited file lists when filenames cross pipelines.
 Use supported `--` terminators for path arguments that could start with `-`.
 Do not parse `ls` output.
 
-## Validate and document scripts
+## Validate scripts
 
 For shell assets, run `shfmt` with the project's settings and test scripts with the shells they support.
 Report unavailable required checks instead of replacing them with weaker evidence.
 Treat a sourced function as public API when the script supports calls to it from other scripts.
-Document supported functions at their declarations when callers need details the code does not express, such as argument constraints, exit statuses, or side effects.

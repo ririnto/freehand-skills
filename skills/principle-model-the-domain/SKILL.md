@@ -1,6 +1,6 @@
 ---
 name: principle-model-the-domain
-description: Replace scattered conditionals with an explicit state model.
+description: "Apply when writing stateful logic, or when code branches a lot or repeats a shape assumption across files."
 disable-model-invocation: true
 ---
 

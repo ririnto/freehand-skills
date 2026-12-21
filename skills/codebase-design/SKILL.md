@@ -1,7 +1,6 @@
 ---
 name: codebase-design
 description: Choose a small public interface hiding substantial behavior.
-disable-model-invocation: true
 ---
 
 # Codebase Design

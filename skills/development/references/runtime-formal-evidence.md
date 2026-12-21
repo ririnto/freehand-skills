@@ -45,5 +45,5 @@ When release-triggered testing is authorized, use the existing host or CI event 
 Run authorized exploration against an isolated instance and keep the reports with the checked build.
 Route confirmed failures to owned follow-up work with a reproduction and regression evidence.
 Open fix requests only within publication authority.
-Apply [Main's outcome rules](../../main-agent-contract/SKILL.md#coordinate-outcomes) and [Delivery's integration gates](../../delivery/SKILL.md#establish-merge-authority) before enabling unattended fixes or integration.
+Confirm ownership and observable acceptance, then apply [Delivery's integration gates](../../delivery/SKILL.md#establish-merge-authority) before enabling unattended fixes or integration.
 Verify the resulting target state through the release or repository's normal interface.

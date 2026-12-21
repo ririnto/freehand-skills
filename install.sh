@@ -20,7 +20,8 @@ for src in "$root"/skills/*; do
   fi
   ln -snf "$src" .
 done
-legacy=formal-verification
-if [ -L "$legacy" ] && [ "$(readlink "$legacy")" = "$root/skills/formal-verification" ]; then
-  unlink "$legacy"
-fi
+for legacy in formal-verification main-agent-contract subagent-context; do
+  if [ -L "$legacy" ] && [ "$(readlink "$legacy")" = "$root/skills/$legacy" ]; then
+    unlink "$legacy"
+  fi
+done

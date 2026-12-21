@@ -1,7 +1,6 @@
 ---
 name: prototype
 description: Test an uncertain interaction or logic decision with a throwaway demo.
-disable-model-invocation: true
 ---
 
 # Prototype

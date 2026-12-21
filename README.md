@@ -1,7 +1,7 @@
 # FreeHand skills
 
 Use [poteto-mode](skills/poteto-mode/SKILL.md) for an end-to-end task or choose a command from the [task and principle index](skills/poteto-mode/index.md).
-The installer exposes each distributed command to the person. Only `poteto-mode` appears in FreeHand's automatic skill context.
+The installer exposes each distributed command to the person. FreeHand advertises `poteto-mode` and skills whose upstream metadata permits automatic invocation.
 
 ## Install
 
@@ -24,7 +24,7 @@ The checkout itself uses `.agents/skills` as a relative link to `skills/`.
 Only the creator ships here.
 Its output, `formal-verification`, belongs in the target repository.
 
-Update with `git pull --ff-only`, repeat the frozen install and rerun the installer. It removes the old global `formal-verification` link only if it points to this clone’s former skill directory.
+Update with `git pull --ff-only`, repeat the frozen install and rerun the installer. It removes retired links for `formal-verification`, `main-agent-contract` and `subagent-context` only if they point to this clone.
 To uninstall, remove only the links to this clone. Never remove a project's own verification skill.
 
 ## Choose a workflow
@@ -38,7 +38,7 @@ To uninstall, remove only the links to this clone. Never remove a project's own 
 ```
 
 A slash command tells FreeHand to read the named file first and passes through the remaining request.
-`disable-model-invocation: true` keeps the other descriptions out of automatic context, not out of `freehand skills` or the slash menu.
+`disable-model-invocation: true` keeps those descriptions out of automatic context, not out of `freehand skills` or the slash menu.
 This is not a file access restriction. The router reads only relevant links relative to its installed location. The user need not request every supporting reference.
 Project skills can shadow user skills. User commands and reserved commands can take precedence over a skill.
 
@@ -62,7 +62,7 @@ To test the real slash menu, installation and context, run `python -m unittest d
 ## Regenerate distributed skills
 
 [The source manifest](skill-sources/manifest.ts) pins a revision and original path for each generated file.
-It distinguishes sourced material from the two FreeHand coordination adapters, the bundled examples and other local support files.
+It distinguishes sourced material from the bundled examples and other local support files.
 The checked-in patches contain the FreeHand changes. The generator reads Git blobs at the pinned revisions, not the current checkout contents.
 It applies all patches in a temporary directory before writing anything to this repository.
 

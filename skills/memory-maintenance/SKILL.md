@@ -1,7 +1,6 @@
 ---
 name: memory-maintenance
 description: Reconcile authorized memory changes with existing records.
-disable-model-invocation: true
 ---
 
 # Memory maintenance

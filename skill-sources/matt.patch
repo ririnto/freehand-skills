@@ -1,15 +1,14 @@
 --- a/skills/code-review/SKILL.md
 +++ b/skills/code-review/SKILL.md
-@@ -1,16 +1,19 @@
+@@ -1,16 +1,18 @@
  ---
  name: code-review
 -description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating issue/spec asked for?). Runs both reviews in parallel sub-agents and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
 +description: Review a fixed diff against the spec and repository standards separately.
-+disable-model-invocation: true
  ---
-+
-+# Code Review
  
++# Code Review
++
  Two-axis review of the changes since a fixed point the user supplies:
  
  - **Standards**: does the code conform to this repo's documented coding standards?
@@ -23,7 +22,7 @@
  
  ## Process
  
-@@ -20,7 +23,7 @@
+@@ -20,7 +22,7 @@ Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main
  
  The diff is `git diff --merge-base <fixed-point>` plus the untracked files (`git ls-files --others --exclude-standard`). List the commits with `git log <fixed-point>..HEAD --oneline`.
  
@@ -32,7 +31,7 @@
  
  ### 2. Identify the spec source
  
-@@ -29,7 +32,7 @@
+@@ -29,7 +31,7 @@ Look for the originating spec, in this order:
  1. Issue references in the commit messages (`#123`, `Closes #45`, GitLab `!67`, etc.), fetched via the workflow in the tracker doc.
  2. A path the user passed as an argument.
  3. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name or feature.
@@ -41,7 +40,7 @@
  
  ### 3. Identify the standards sources
  
-@@ -40,7 +43,7 @@
+@@ -40,7 +42,7 @@ On top of whatever the repo documents, the Standards axis always carries the **s
  - **The repo overrides.** A documented repo standard always wins; where it endorses something the baseline would flag, suppress the smell.
  - **Always a judgement call.** Each smell is a labelled heuristic ("possible Feature Envy"), never a hard violation. Like any standard here, skip anything tooling already enforces.
  
@@ -50,7 +49,7 @@
  
  - **Mysterious Name**: a function, variable, or type whose name doesn't reveal what it does or holds. → rename it; if no honest name comes, the design's murky.
  - **Duplicated Code**: the same logic shape appears in more than one hunk or file in the change. → extract the shared shape, call it from both.
-@@ -55,23 +58,23 @@
+@@ -55,23 +57,23 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
  - **Middle Man**: a class or function that mostly just delegates onward. → cut it, call the real target direct.
  - **Refused Bequest**: a subclass or implementer that ignores or overrides most of what it inherits. → drop the inheritance, use composition.
  
@@ -128,16 +127,15 @@
  2. Usage example showing how callers use it
 --- a/skills/codebase-design/SKILL.md
 +++ b/skills/codebase-design/SKILL.md
-@@ -1,6 +1,7 @@
+@@ -1,6 +1,6 @@
  ---
  name: codebase-design
 -description: Shared vocabulary for designing deep modules. Use when the user wants to design or improve a module's interface, find deepening opportunities, decide where a seam goes, make code more testable or AI-navigable, or when another skill needs the deep-module vocabulary.
 +description: Choose a small public interface hiding substantial behavior.
-+disable-model-invocation: true
  ---
  
  # Codebase Design
-@@ -19,9 +20,9 @@
+@@ -19,9 +19,9 @@ Use these terms exactly: don't substitute "component," "service," "API," or "bou
  
  **Depth**: leverage at the interface. The amount of behaviour a caller (or test) can exercise per unit of interface they have to learn. A module is **deep** when a large amount of behaviour sits behind a small interface, **shallow** when the interface is nearly as complex as the implementation.
  
@@ -149,7 +147,7 @@
  
  **Leverage**: what callers get from depth. More capability per unit of interface they learn. One implementation pays back across N call sites and M tests.
  
-@@ -31,24 +32,24 @@
+@@ -31,24 +31,24 @@ Use these terms exactly: don't substitute "component," "service," "API," or "bou
  
  **Deep module** = small interface + lots of implementation:
  
@@ -188,7 +186,7 @@
  ```
  
  When designing an interface, ask:
-@@ -61,7 +62,7 @@
+@@ -61,7 +61,7 @@ When designing an interface, ask:
  
  - **Depth is a property of the interface, not the implementation.** A deep module can be internally composed of small, mockable, swappable parts; they just aren't part of the interface. A module can have **internal seams** (private to its implementation, used by its own tests) as well as the **external seam** at its interface.
  - **The deletion test.** Imagine deleting the module. If complexity vanishes, it was a pass-through. If complexity reappears across N callers, it was earning its keep.
@@ -197,7 +195,7 @@
  - **One adapter means a hypothetical seam. Two adapters means a real one.** Don't introduce a seam unless something actually varies across it.
  
  ## Designing for testability
-@@ -111,4 +112,4 @@
+@@ -111,4 +111,4 @@ Good interfaces make testing natural:
  ## Going deeper
  
  - **Deepening a cluster given its dependencies**, see [DEEPENING.md](DEEPENING.md): dependency categories, seam discipline, and replace-don't-layer testing.
@@ -205,16 +203,15 @@
 +- **Exploring alternative interfaces**, see [DESIGN-IT-TWICE.md](DESIGN-IT-TWICE.md): compare independent designs for the interface several radically different ways, then compare on depth, locality, and seam placement.
 --- a/skills/diagnosing-bugs/SKILL.md
 +++ b/skills/diagnosing-bugs/SKILL.md
-@@ -1,6 +1,7 @@
+@@ -1,6 +1,6 @@
  ---
  name: diagnosing-bugs
 -description: Diagnosis loop for hard bugs and performance regressions. Use when the user says "diagnose"/"debug this", or reports something broken/throwing/failing/slow.
 +description: Reproduce an intermittent or unexplained failure and isolate its cause.
-+disable-model-invocation: true
  ---
  
  # Diagnosing Bugs
-@@ -32,7 +33,7 @@
+@@ -32,7 +32,7 @@ Spend disproportionate effort here. **Be aggressive. Be creative. Refuse to give
  7. **Property / fuzz loop.** If the bug is "sometimes wrong output", run 1000 random inputs and look for the failure mode.
  8. **Bisection harness.** If the bug appeared between two known states (commit, dataset, version), automate "boot at state X, check, repeat" so you can `git bisect run` it.
  9. **Differential loop.** Run the same input through old-version vs new-version (or two configs) and diff outputs.
@@ -223,7 +220,7 @@
  
  Build the right feedback loop, and the bug is 90% fixed.
  
-@@ -61,7 +62,7 @@
+@@ -61,7 +61,7 @@ Phase 1 is done when the loop is **tight** and **red-capable**: you can name **o
  - [ ] **Red-capable**: it drives the actual bug code path and asserts the **user's exact symptom**, so it can go red on this bug and green once fixed. Not "runs without erroring"; it must be able to _catch this specific bug_.
  - [ ] **Deterministic**: same verdict every run (flaky bugs: a pinned, high reproduction rate, per above).
  - [ ] **Fast**: seconds, not minutes.
@@ -232,7 +229,7 @@
  
  If you catch yourself reading code to build a theory before this command exists, **stop: jumping straight to a hypothesis is the exact failure this skill prevents.** No red-capable command, no Phase 2.
  
-@@ -91,7 +92,7 @@
+@@ -91,7 +91,7 @@ Generate **3–5 ranked hypotheses** before testing any of them. Single-hypothes
  
  Each hypothesis must be **falsifiable**: state the prediction it makes.
  
@@ -254,16 +251,15 @@
  
 --- a/skills/domain-modeling/SKILL.md
 +++ b/skills/domain-modeling/SKILL.md
-@@ -1,6 +1,7 @@
+@@ -1,6 +1,6 @@
  ---
  name: domain-modeling
 -description: Build and sharpen a project's domain model. Use when discussing codebase terminology, writing or editing a GLOSSARY.md, or recording or editing an ADR.
 +description: Reconcile conflicting terms and record domain decisions.
-+disable-model-invocation: true
  ---
  
  # Domain Modeling
-@@ -11,30 +12,30 @@
+@@ -11,30 +11,30 @@ Actively build and sharpen the project's domain model as you design. This is the
  
  Most repos have a single [bounded context](https://martinfowler.com/bliki/BoundedContext.html), in the DDD sense:
  
@@ -330,19 +326,18 @@
 +When documentation edits are authorized, update the nearest glossary and record consequential tradeoffs once. Otherwise return proposed wording. Reopen the documents to check for contradictory terms.
 --- a/skills/grilling/SKILL.md
 +++ b/skills/grilling/SKILL.md
-@@ -1,7 +1,10 @@
+@@ -1,15 +1,17 @@
  ---
  name: grilling
 -description: Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases.
 +description: Interview interactively when product choices depend on one another.
-+disable-model-invocation: true
  ---
-+
-+# Grilling
  
++# Grilling
++
  Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.
  
-@@ -9,7 +12,7 @@
+ Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled: the questions you can ask _now_ without guessing at answers you haven't heard yet. Ask the whole frontier in one round: number each question and give your recommended answer. Then wait for the user's answers before the next round.
  
  Format a round like so:
  
@@ -351,7 +346,7 @@
  ❓ **Q1** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
  
  ➡️ <your recommended answer>
-@@ -25,6 +28,6 @@
+@@ -25,6 +27,6 @@ Word each question so "yes" accepts your recommended answer.
  
  Each round the user answers reshapes the tree: settled decisions push the frontier outward and unblock questions that depended on them. Recompute the frontier and ask the next round. A question whose answer depends on another question still open in this round belongs to a _later_ round, not this one.
  
@@ -552,11 +547,8 @@
 +Rank by repeated cost, migration scope and reversibility. Keep one recommendation with a concrete counterargument. Do not implement a proposal in a review-only task. Use [alternative interfaces](../codebase-design/DESIGN-IT-TWICE.md) when the choice remains open.
 --- a/skills/pr/SKILL.md
 +++ b/skills/pr/SKILL.md
-@@ -7,9 +7,16 @@
-     author: Dex Horthy
-     organisation: Humanlayer
+@@ -9,7 +9,13 @@ metadata:
      url: "https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md"
-+disable-model-invocation: true
  ---
  
 -Use this template for writing the PR body:
@@ -583,16 +575,15 @@
  
 --- a/skills/prototype/SKILL.md
 +++ b/skills/prototype/SKILL.md
-@@ -1,6 +1,7 @@
+@@ -1,6 +1,6 @@
  ---
  name: prototype
 -description: Build a throwaway prototype to answer a design question. Use when the user wants to sanity-check whether a state model or logic feels right, or explore what a UI should look like.
 +description: Test an uncertain interaction or logic decision with a throwaway demo.
-+disable-model-invocation: true
  ---
  
  # Prototype
-@@ -23,4 +24,4 @@
+@@ -23,4 +23,4 @@ The two branches produce very different artifacts, so getting this wrong wastes
  3. **No persistence by default.** State lives in memory. Persistence is the thing the prototype is _checking_, not something it should depend on. If the question explicitly involves a database, hit a scratch DB or a local file with a clear "PROTOTYPE, wipe me" name.
  4. **Skip the polish.** No tests, no error handling beyond what makes the prototype _runnable_, no abstractions. The point is to learn something fast.
  5. **Surface the state.** After every action (logic) or on every variant switch (UI), print or render the full relevant state so the user can see what changed.
@@ -611,12 +602,11 @@
  
 --- a/skills/research/SKILL.md
 +++ b/skills/research/SKILL.md
-@@ -1,12 +1,13 @@
+@@ -1,12 +1,12 @@
  ---
  name: research
 -description: Investigate a question against high-trust primary sources and capture the findings as a Markdown file in the repo. Use when the user wants a topic researched, docs or API facts gathered, or reading legwork delegated to a background agent.
 +description: Resolve a factual question using versioned primary evidence.
-+disable-model-invocation: true
  ---
  
 -Spin up a **background agent** to do the research, so you keep working while it reads. Start it with a fresh context window.
@@ -685,25 +675,24 @@
 +Propose the smallest change, a representative failure it should prevent and a nearby task it must leave unaffected. Do not edit policy or memory on the strength of a retrospective request alone.
 --- a/skills/tdd/SKILL.md
 +++ b/skills/tdd/SKILL.md
-@@ -1,6 +1,7 @@
+@@ -1,6 +1,6 @@
  ---
  name: tdd
 -description: Test-driven development. Use when the user wants to build features or fix bugs test-first, mentions "red-green-refactor", or wants integration tests.
 +description: Drive one observable behavior through a failing test and minimal fix.
-+disable-model-invocation: true
  ---
  
  # Test-Driven Development
-@@ -8,6 +9,8 @@
- TDD is the red → green loop. This skill is the reference that makes that loop produce tests worth keeping: what a good test is, where tests go, the anti-patterns, and the rules of the loop. Every section applies on every cycle: consult them before and during the loop, not after.
+@@ -9,6 +9,8 @@ TDD is the red → green loop. This skill is the reference that makes that loop
  
  When exploring the codebase, read `GLOSSARY.md` (if it exists) so test names and interface vocabulary match the project's domain language, and respect ADRs in the area you're touching.
-+
-+For a defect, follow [the failing reproduction workflow](regression.md) before changing production code.
  
++For a defect, follow [the failing reproduction workflow](regression.md) before changing production code.
++
  ## What a good test is
  
-@@ -19,11 +22,11 @@
+ Tests verify behavior through public interfaces, not implementation details. Code can change entirely; tests shouldn't. A good test reads like a specification: "user can checkout with valid cart" tells you exactly what capability exists, and it survives refactors because it doesn't care about internal structure.
+@@ -19,11 +21,11 @@ See [tests.md](tests.md) for examples and [mocking.md](mocking.md) for mocking g
  
  A **seam** is the public boundary you test at: the interface where you observe behavior without reaching inside. Tests live at seams, never against internals.
  
@@ -718,7 +707,7 @@
  
  ## Anti-patterns
  
-@@ -36,4 +39,4 @@
+@@ -36,4 +38,4 @@ When the shape of that interface is itself in question (how deep the module is,
  
  - **Red before green.** Write the failing test first, then only enough code to pass it. Don't anticipate future tests or add speculative features.
  - **One slice at a time.** One seam, one test, one minimal implementation per cycle.
@@ -1190,12 +1179,11 @@
 +When a slice has a stable outcome, turn it into [a spec](../to-spec/SKILL.md) and [dependent tickets](../to-tickets/SKILL.md). Keep uncertain slices out of the ready queue.
 --- a/skills/wizard/SKILL.md
 +++ b/skills/wizard/SKILL.md
-@@ -1,44 +1,11 @@
+@@ -1,44 +1,10 @@
  ---
  name: wizard
 -description: Generate an interactive bash wizard that walks a human through steps only they can perform. Use when provisioning infrastructure, setting up credentials or CI secrets, walking an unfamiliar third-party dashboard, or running a one-off migration or cutover. Don't invoke this for steps the agent can perform itself.
 +description: Turn a repeated manual procedure into a resumable guided setup.
-+disable-model-invocation: true
  ---
  
  # Wizard
@@ -1275,12 +1263,11 @@
 +Check for user command collisions and project overrides. Verify ordinary tasks do not require loading the entire library.
 --- a/skills/writing-for-agents/SKILL.md
 +++ b/skills/writing-for-agents/SKILL.md
-@@ -1,9 +1,12 @@
+@@ -1,9 +1,11 @@
  ---
  name: writing-for-agents
 -description: Writing documents for agents. Use when creating or editing skills, or modifying AGENTS.md or CLAUDE.md.
 +description: Design agent instructions, conditional references and skill triggers.
-+disable-model-invocation: true
  ---
  
 -Reference for writing any document an agent consumes: a skill, an `AGENTS.md` / `CLAUDE.md`, a doc reached by a pointer. The packaging differs; the writing does not: the same levers make each one predictable, since the agent takes the same _process_ every run rather than producing the same output.

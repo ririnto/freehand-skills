@@ -33,10 +33,19 @@ const upstream = (name: string, file: string): Buffer => {
   ]);
 };
 
+const hasInvocationOverride = (content: Buffer): boolean =>
+  /^disable-model-invocation:/mu.test(
+    content.toString("utf-8").split(/^---\r?$/mu, 3)[1] ?? ""
+  );
+const withoutInvocationOverride = new Set<string>();
+
 const workspace = mkdtempSync(path.join(tmpdir(), "freehand-sync-"));
 try {
   for (const [name, file] of Object.entries(manifest.files)) {
     const content = upstream(file.source, file.path);
+    if (name.endsWith("/SKILL.md") && !hasInvocationOverride(content)) {
+      withoutInvocationOverride.add(name);
+    }
     mkdirSync(path.dirname(path.join(workspace, name)), { recursive: true });
     writeFileSync(path.join(workspace, name), content);
   }
@@ -66,7 +75,16 @@ try {
     if (!lstatSync(file).isFile()) {
       throw new Error(`Expected a regular generated file: ${name}`);
     }
-    return { expected: readFileSync(file), name };
+    const expected = readFileSync(file);
+    if (
+      withoutInvocationOverride.has(name) &&
+      hasInvocationOverride(expected)
+    ) {
+      throw new Error(
+        `Invocation override not present in upstream skill: ${name}`
+      );
+    }
+    return { expected, name };
   });
   const stale: string[] = [];
   for (const { expected, name } of outputs) {

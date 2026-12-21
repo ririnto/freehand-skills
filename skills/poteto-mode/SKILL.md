@@ -46,7 +46,7 @@ Do not skip mandatory checks. If two fixes fail the same gate, [test the shared 
 
 ## Execute and close
 
-Preserve unrelated work and identify shared state. Keep coupled changes under one owner. Use [coordination](../main-agent-contract/SKILL.md) when crossing ownership boundaries.
-Use independent workers only when available, permitted and useful. Otherwise perform the same checks directly. Delegating never transfers responsibility for verifying the integrated result.
+Preserve unrelated work and identify shared state. Keep coupled changes under one owner. Define ownership and observable acceptance before splitting work.
+Use [swarm](../swarm/SKILL.md) for independent work only when workers are available, permitted and useful. Otherwise perform the same checks directly. Delegating never transfers responsibility for verifying the integrated result.
 Check the [real artifact](../principle-prove-it-works/SKILL.md) against the starting claim. Recheck affected paths after the last edit.
 Respond in the requested form. Lead with the outcome, support material claims with evidence and state unresolved gaps. Stop when the requested result is verified.

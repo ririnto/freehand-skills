@@ -621,23 +621,9 @@ export default {
       kind: "freehand-support",
       references: ["workgraph:skills/development/SKILL.md"]
     },
-    "skills/main-agent-contract/SKILL.md": {
-      kind: "freehand-adapter",
-      references: [
-        "workgraph:skills/delivery/references/project-ownership.md",
-        "workgraph:skills/delivery/references/handoff.md"
-      ]
-    },
     "skills/poteto-mode/index.md": {
       kind: "freehand-support",
       references: ["pstack:pstack/skills/poteto-mode/SKILL.md"]
-    },
-    "skills/subagent-context/SKILL.md": {
-      kind: "freehand-adapter",
-      references: [
-        "pstack:pstack/skills/poteto-mode/SKILL.md",
-        "pstack:pstack/skills/swarm/SKILL.md"
-      ]
     },
     "skills/tdd/regression.md": {
       kind: "freehand-support",

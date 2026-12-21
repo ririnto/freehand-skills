@@ -1,7 +1,6 @@
 ---
 name: wizard
 description: Turn a repeated manual procedure into a resumable guided setup.
-disable-model-invocation: true
 ---
 
 # Wizard

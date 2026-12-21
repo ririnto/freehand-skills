@@ -1,7 +1,6 @@
 ---
 name: domain-modeling
 description: Reconcile conflicting terms and record domain decisions.
-disable-model-invocation: true
 ---
 
 # Domain Modeling

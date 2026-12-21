@@ -18,12 +18,14 @@ class Installation(unittest.TestCase):
             home = Path(tmp)
             dest = home / 'skills'
             dest.mkdir()
-            old = dest / 'formal-verification'
-            old.symlink_to(SKILLS / old.name)
+            retired = {'formal-verification', 'main-agent-contract', 'subagent-context'}
+            for name in retired:
+                (dest / name).symlink_to(SKILLS / name)
             for _ in range(2):
                 subprocess.run([ROOT / 'install.sh'], cwd=home, check=True)
-            self.assertFalse(old.is_symlink())
-            self.assertFalse(old.exists())
+            for name in retired:
+                self.assertFalse((dest / name).is_symlink())
+                self.assertFalse((dest / name).exists())
             expected = {f.parent.name for f in SKILLS.glob('*/SKILL.md')}
             reserved = {*ui.COMMANDS, *server.PAGE_COMMANDS}
             commands = usercommands.available(home, project=False, taken=reserved)
@@ -33,7 +35,8 @@ class Installation(unittest.TestCase):
                 with self.subTest(skill=name):
                     path = dest / name / 'SKILL.md'
                     self.assertEqual(path.resolve(strict=True), SKILLS / name / 'SKILL.md')
-                    self.assertEqual(str(path) in context, name == 'poteto-mode')
+                    header = path.read_text().split('---', 2)[1].splitlines()
+                    self.assertEqual(str(path) in context, 'disable-model-invocation: true' not in header)
                     message = usercommands.expand(home, f'/{name} example task', project=False, taken=reserved)
                     self.assertIn(str(path), message)
                     self.assertTrue(message.endswith('example task'))

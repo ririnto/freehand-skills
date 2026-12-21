@@ -1,7 +1,6 @@
 ---
 name: diagnosing-bugs
 description: Reproduce an intermittent or unexplained failure and isolate its cause.
-disable-model-invocation: true
 ---
 
 # Diagnosing Bugs

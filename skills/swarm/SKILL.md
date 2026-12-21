@@ -12,7 +12,7 @@ Define the result, current revision and merge rule before starting. Choose by de
 - For a migration, freeze shared contracts and fixtures first. Divide by disjoint consumers. Keep the final removal and integration check with one owner.
 - For competing solutions use [arena](../arena/SKILL.md), not competing writes to a common checkout.
 
-Use [bounded assignments](../subagent-context/SKILL.md) where authorized and available. Otherwise run the independent checks directly and keep separate notes.
+Give each worker the exact revision, allowed paths, acceptance checks and stop conditions. Require the changed artifacts, verification results and unresolved gaps in return. Otherwise run the independent checks directly and keep separate notes.
 Isolate outputs, ports, caches and temporary workspaces. If those cannot be isolated, sequence just the conflicting operations.
 Aggregate by evidence location, merge duplicate findings, and reproduce disagreements at the same revision. Compare coverage against the original partition, including missing returns.
 Recheck the combined behavior after shared state changes. Report gaps rather than treating absent reports as clean.

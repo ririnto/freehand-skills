@@ -1,12 +1,11 @@
 ---
 name: delivery
 description: Verify the candidate, publication authority, integration and cleanup.
-disable-model-invocation: true
 ---
 
 # Repository delivery
 
-Follow [the coordination contract](../main-agent-contract/SKILL.md). This procedure never authorizes publication or integration.
+Confirm the owner, checkout and applicable instructions. This procedure never authorizes publication or integration.
 
 ## Confirm repository access
 

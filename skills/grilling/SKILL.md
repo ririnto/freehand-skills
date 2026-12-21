@@ -1,7 +1,6 @@
 ---
 name: grilling
 description: Interview interactively when product choices depend on one another.
-disable-model-invocation: true
 ---
 
 # Grilling

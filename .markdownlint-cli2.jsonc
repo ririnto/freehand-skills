@@ -6,5 +6,14 @@
   "gitignore": true,
   "globs": ["**/*.md"],
   "noBanner": true,
-  "noProgress": true
+  "noProgress": true,
+  "overrides": [
+    {
+      "filter": [
+        "{skills,.agents/skills}/clear-writing/references/formatting-details.md"
+      ],
+      "combine": "merge",
+      "config": { "no-duplicate-heading": { "siblings_only": true } }
+    }
+  ]
 }

@@ -1,7 +1,6 @@
 ---
 name: writing-for-agents
 description: Design agent instructions, conditional references and skill triggers.
-disable-model-invocation: true
 ---
 
 # Writing For Agents

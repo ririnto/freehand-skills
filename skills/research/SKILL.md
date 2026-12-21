@@ -1,7 +1,6 @@
 ---
 name: research
 description: Resolve a factual question using versioned primary evidence.
-disable-model-invocation: true
 ---
 
 # Resolve a question from primary evidence

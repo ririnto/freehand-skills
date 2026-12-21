@@ -1,13 +1,3 @@
---- a/skills/architect/SKILL.md
-+++ b/skills/architect/SKILL.md
-@@ -1,6 +1,6 @@
- ---
- name: architect
--description: "Sketch types, signatures, and module structure before code, then stay in the loop while implementation fills in. Use for /architect, 'architect this', 'design this', or non-trivial work where jumping to code would lock in the wrong shape."
-+description: Compare two ways to organize types, state owners and callers.
- disable-model-invocation: true
- ---
- 
 --- a/skills/arena/SKILL.md
 +++ b/skills/arena/SKILL.md
 @@ -1,48 +1,20 @@
@@ -182,16 +172,6 @@
 +Choose a recurring workflow with representative successful and failed examples. Ask for the outcome, authority boundaries, decisions that require judgment and what counts as finished. Do not infer permanent preferences from a single task.
 +Map the workflow to existing commands and [agent instructions](../writing-for-agents/SKILL.md). Keep the entry brief, store conditional references beside it and automate deterministic checks. Prefer extending an existing skill over a competing route.
 +Verify discovery and run one normal case, one ambiguous case and a non-trigger. Demonstrate the difference from the old procedure and keep the work a draft until it runs in the intended environment.
---- a/skills/benchmark-checklist/SKILL.md
-+++ b/skills/benchmark-checklist/SKILL.md
-@@ -1,6 +1,6 @@
- ---
- name: benchmark-checklist
--description: "Vet a perf measurement (limiter, tuning, limits, errors, repeatability, relevance, and whether the work happened) before you report or act on it. Use when you run a benchmark or report a speedup or regression you measured."
-+description: Vet proposed performance numbers, workload and noise.
- disable-model-invocation: true
- ---
- 
 --- a/skills/blast-radius/SKILL.md
 +++ b/skills/blast-radius/SKILL.md
 @@ -1,6 +1,6 @@
@@ -224,16 +204,6 @@
 +# Bro
 +
  Restate your last message. Stop using jargon and speak coherently. State it more simply and concisely, like one human talking to another.
---- a/skills/correct/SKILL.md
-+++ b/skills/correct/SKILL.md
-@@ -1,6 +1,6 @@
- ---
- name: correct
--description: "Find the mistakes agents keep repeating in this repo and make each one impossible. Try architecture first, then types, then a lint whose error names the fix, then a test, and write docs last. Prove each check fails on a real past mistake. Repeat this each time the operator corrects you. Use for /correct."
-+description: Turn recurring corrections into checks or structural fixes.
- disable-model-invocation: true
- ---
- 
 --- a/skills/create-formal-verification-skill/SKILL.md
 +++ b/skills/create-formal-verification-skill/SKILL.md
 @@ -32,7 +32,25 @@
@@ -819,7 +789,7 @@
 -Lead with the answer. Give at most one example prompt in a code block, adapted from [`references/recipes.md`](references/recipes.md) when one fits, then the link to that file. Keep it short unless the user asked for the whole map.
 +Use the [task index](../poteto-mode/index.md) and open the recommended file before describing what it does. Identify the user’s desired result, prerequisite and stopping point. Do not start the workflow in response to a help request.
 +Suggest one concrete `/name task` example. For a missing command check the installed path, project trust, command name length and shadowing before recommending reinstallation.
-+Only `poteto-mode` is advertised automatically. The other commands stay in the slash menu and can also be read as linked instructions.
++`poteto-mode` and skills that permit automatic invocation are advertised. All commands stay in the slash menu and can also be read as linked instructions.
 --- a/skills/poteto-mode/SKILL.md
 +++ b/skills/poteto-mode/SKILL.md
 @@ -1,110 +1,52 @@
@@ -965,8 +935,8 @@
 -Match the task to a playbook and open its steps at `playbooks/<title>.md`, with the title in kebab case. Copy its steps into the todolist tool first. Large, cross-cutting, or unattended work, or a task no playbook fits, routes to the **figure-it-out** skill.
 -
 -Investigation, Bug fix, Perf issue, Hillclimb, Runtime forensics, Trace forensics, Feature, Refactoring, Prototype, Visual parity, Authoring a skill, Eval, Babysit, Shipping, Autonomous run, Autopilot-full, Autopilot-stack, Session pickup, Pause safely, Multi-phase plan, Worktree cleanup, Opening a PR.
-+Preserve unrelated work and identify shared state. Keep coupled changes under one owner. Use [coordination](../main-agent-contract/SKILL.md) when crossing ownership boundaries.
-+Use independent workers only when available, permitted and useful. Otherwise perform the same checks directly. Delegating never transfers responsibility for verifying the integrated result.
++Preserve unrelated work and identify shared state. Keep coupled changes under one owner. Define ownership and observable acceptance before splitting work.
++Use [swarm](../swarm/SKILL.md) for independent work only when workers are available, permitted and useful. Otherwise perform the same checks directly. Delegating never transfers responsibility for verifying the integrated result.
 +Check the [real artifact](../principle-prove-it-works/SKILL.md) against the starting claim. Recheck affected paths after the last edit.
 +Respond in the requested form. Lead with the outcome, support material claims with evidence and state unresolved gaps. Stop when the requested result is verified.
 --- a/skills/poteto-mode/playbooks/autonomous-run.md
@@ -1247,36 +1217,6 @@
 +4. Verify each component against its baseline via image diff on the matching surface via the application driver. A nonzero diff is a fail. Investigate the pixel delta. Repeat after each justified correction. Report unexplained drift rather than rewriting the reference.
  
  **Reply:** components migrated, the diff result for each, the baseline harness location, what's left.
---- a/skills/principle-attack-the-premise/SKILL.md
-+++ b/skills/principle-attack-the-premise/SKILL.md
-@@ -1,6 +1,6 @@
- ---
- name: principle-attack-the-premise
--description: "Apply when two or more fixes that share one premise have failed the same gate. Write the premise down and test it directly before you write another fix that assumes it."
-+description: Test the assumption shared by two failed fixes.
- disable-model-invocation: true
- ---
- 
---- a/skills/principle-boundary-discipline/SKILL.md
-+++ b/skills/principle-boundary-discipline/SKILL.md
-@@ -1,6 +1,6 @@
- ---
- name: principle-boundary-discipline
--description: "Apply when wiring validation, error handling, or framework adapters. Concentrate guards at system boundaries (CLI, config, network, external APIs); trust internal types and keep business logic in pure functions."
-+description: Validate data at entry points instead of throughout the core.
- disable-model-invocation: true
- ---
- 
---- a/skills/principle-build-the-lever/SKILL.md
-+++ b/skills/principle-build-the-lever/SKILL.md
-@@ -1,6 +1,6 @@
- ---
- name: principle-build-the-lever
--description: "Apply to any non-trivial work, not just bulk work: edits, migrations, analyses, checks. Build the tool that does it or proves it (codemod, script, generator, or a skill your subagents follow) instead of working by hand. The tool is the artifact a reviewer can rerun."
-+description: Build a repeatable tool to perform or prove a change.
- disable-model-invocation: true
- ---
- 
 --- a/skills/principle-encode-lessons-in-structure/SKILL.md
 +++ b/skills/principle-encode-lessons-in-structure/SKILL.md
 @@ -1,11 +1,14 @@
@@ -1310,46 +1250,6 @@
 -It also applies to product design decisions where user experience depends on feel, not logic.
 +For an unfamiliar decision, build two or three distinct alternatives against the same input. Record how each handles the hardest case and compare them side by side.
 +Discard complexity that buys no observable difference. This also applies to product design decisions where user experience depends on feel, not logic.
---- a/skills/principle-experience-first/SKILL.md
-+++ b/skills/principle-experience-first/SKILL.md
-@@ -1,6 +1,6 @@
- ---
- name: principle-experience-first
--description: "Apply when product, UX, or feature-scope tradeoffs come up. Choose user delight over implementation convenience; ship fewer polished features over more rough ones."
-+description: Resolve product tradeoffs from the user's experience.
- disable-model-invocation: true
- ---
- 
---- a/skills/principle-explain-the-number/SKILL.md
-+++ b/skills/principle-explain-the-number/SKILL.md
-@@ -1,6 +1,6 @@
- ---
- name: principle-explain-the-number
--description: "Apply before you measure, and before you trust, report, or act on a number you measured: a speedup, a regression, a throughput, a latency, or an eval result. Find what limits it, and rule out that it measured something other than the work you think."
-+description: Identify what limits a metric before acting on it.
- disable-model-invocation: true
- ---
- 
---- a/skills/principle-fix-root-causes/SKILL.md
-+++ b/skills/principle-fix-root-causes/SKILL.md
-@@ -1,6 +1,6 @@
- ---
- name: principle-fix-root-causes
--description: "Apply when debugging. Trace each symptom back to the first place the system went wrong and fix it there. A guard is a fix only when the state it handles is legitimate."
-+description: Fix the first broken contract rather than the observed symptom.
- disable-model-invocation: true
- ---
- 
---- a/skills/principle-foundational-thinking/SKILL.md
-+++ b/skills/principle-foundational-thinking/SKILL.md
-@@ -1,6 +1,6 @@
- ---
- name: principle-foundational-thinking
--description: "Apply before writing logic: choosing core types and data structures, sequencing scaffold-vs-feature work, asking what concurrent actors share. Get the data structures right so downstream code becomes obvious."
-+description: Start from data shapes, access patterns and shared state.
- disable-model-invocation: true
- ---
- 
 --- a/skills/principle-guard-the-context-window/SKILL.md
 +++ b/skills/principle-guard-the-context-window/SKILL.md
 @@ -1,6 +1,6 @@
@@ -1379,26 +1279,6 @@
  disable-model-invocation: true
  ---
  
---- a/skills/principle-laziness-protocol/SKILL.md
-+++ b/skills/principle-laziness-protocol/SKILL.md
-@@ -1,6 +1,6 @@
- ---
- name: principle-laziness-protocol
--description: "Apply when refactoring, evaluating diff size, or tempted to add abstractions, layers, or signal threading. Bias toward deletion and the smallest change that solves the problem."
-+description: Keep a small diff and one source of decisions.
- disable-model-invocation: true
- ---
- 
---- a/skills/principle-make-operations-idempotent/SKILL.md
-+++ b/skills/principle-make-operations-idempotent/SKILL.md
-@@ -1,6 +1,6 @@
- ---
- name: principle-make-operations-idempotent
--description: "Apply when designing commands, lifecycle steps, or processing loops that run amid crashes, restarts, and retries. Converge to the same end state regardless of partial prior runs."
-+description: Design for retry and interruption between effects.
- disable-model-invocation: true
- ---
- 
 --- a/skills/principle-migrate-callers/SKILL.md
 +++ b/skills/principle-migrate-callers/SKILL.md
 @@ -1,14 +1,18 @@
@@ -1422,36 +1302,6 @@
  - No external users depend on backward compatibility
  - The project can absorb coordinated breaking changes
  - The new API is part of a simplification or refactor initiative
---- a/skills/principle-minimize-reader-load/SKILL.md
-+++ b/skills/principle-minimize-reader-load/SKILL.md
-@@ -1,6 +1,6 @@
- ---
- name: principle-minimize-reader-load
--description: "Apply when reviewing or shaping code that's hard to trace. Count layers between question and answer, and hidden state in the reader's head; collapse one-caller wrappers and shrink mutable scope."
-+description: Reduce layers, hidden dependencies and mutable context.
- disable-model-invocation: true
- ---
- 
---- a/skills/principle-model-the-domain/SKILL.md
-+++ b/skills/principle-model-the-domain/SKILL.md
-@@ -1,6 +1,6 @@
- ---
- name: principle-model-the-domain
--description: "Apply when writing stateful logic, or when code branches a lot or repeats a shape assumption across files."
-+description: Replace scattered conditionals with an explicit state model.
- disable-model-invocation: true
- ---
- 
---- a/skills/principle-never-block-on-the-human/SKILL.md
-+++ b/skills/principle-never-block-on-the-human/SKILL.md
-@@ -1,6 +1,6 @@
- ---
- name: principle-never-block-on-the-human
--description: "Apply when tempted to ask 'should I do X?' on reversible work."
-+description: Resolve reversible decisions within the granted scope.
- disable-model-invocation: true
- ---
- 
 --- a/skills/principle-outcome-oriented-execution/SKILL.md
 +++ b/skills/principle-outcome-oriented-execution/SKILL.md
 @@ -1,6 +1,6 @@
@@ -1475,46 +1325,6 @@
  - Use this for planned rewrites and migrations with explicit phase boundaries
  - Declare where temporary breakage is acceptable
  - Keep high-signal checks for actively touched areas while migrating
---- a/skills/principle-prove-it-works/SKILL.md
-+++ b/skills/principle-prove-it-works/SKILL.md
-@@ -1,6 +1,6 @@
- ---
- name: principle-prove-it-works
--description: "Apply after completing a task, before declaring done. Verify against the real artifact (run the feature, read the actual value, inspect the diff), not a proxy, self-report, or 'it compiles.'"
-+description: Verify the real output rather than a proxy.
- disable-model-invocation: true
- ---
- 
---- a/skills/principle-redesign-from-first-principles/SKILL.md
-+++ b/skills/principle-redesign-from-first-principles/SKILL.md
-@@ -1,6 +1,6 @@
- ---
- name: principle-redesign-from-first-principles
--description: "Apply when integrating a new requirement into an existing design."
-+description: Reconsider a design when a new requirement changes its premise.
- disable-model-invocation: true
- ---
- 
---- a/skills/principle-sequence-verifiable-units/SKILL.md
-+++ b/skills/principle-sequence-verifiable-units/SKILL.md
-@@ -1,6 +1,6 @@
- ---
- name: principle-sequence-verifiable-units
--description: "Apply to multi-step work (sweeps, migrations, runs of similar edits) and to how you stack commits and PRs. Break work into small units that each end in a verifiable state, check each before the next, and order delivery so the sequence proves itself to a reviewer."
-+description: Order a migration or sweep around independent checks.
- disable-model-invocation: true
- ---
- 
---- a/skills/principle-subtract-before-you-add/SKILL.md
-+++ b/skills/principle-subtract-before-you-add/SKILL.md
-@@ -1,6 +1,6 @@
- ---
- name: principle-subtract-before-you-add
--description: "Apply when sequencing an addition, refactor, or rewrite. Remove dead code, redundant validators, and stub references first, then build on the simpler base."
-+description: Remove obsolete work before adding structure.
- disable-model-invocation: true
- ---
- 
 --- a/skills/principle-test-behavior/SKILL.md
 +++ b/skills/principle-test-behavior/SKILL.md
 @@ -1,6 +1,6 @@
@@ -1523,16 +1333,6 @@
 -description: "Apply when you write, change, or keep a test. Assert what the code's users can observe, so that the test fails when that behavior breaks and keeps passing when only the internals change."
 +name: principle-test-behavior
 +description: Check public effects, not private call order.
- disable-model-invocation: true
- ---
- 
---- a/skills/principle-type-system-discipline/SKILL.md
-+++ b/skills/principle-type-system-discipline/SKILL.md
-@@ -1,6 +1,6 @@
- ---
- name: principle-type-system-discipline
--description: "Apply when designing types, reviewing a function signature, or writing code in any statically-typed language. Make illegal states unrepresentable, brand semantic primitives, parse external data at boundaries, exhaust variants, derive from authoritative schemas."
-+description: Make invalid states and missing cases visible to the compiler.
  disable-model-invocation: true
  ---
  
@@ -1960,7 +1760,7 @@
 -## Phase D: Report
 -
 -Return one consolidated in-chat report with a result table, issue one-liners, gaps or dropouts, and the race rule when used.
-+Use [bounded assignments](../subagent-context/SKILL.md) where authorized and available. Otherwise run the independent checks directly and keep separate notes.
++Give each worker the exact revision, allowed paths, acceptance checks and stop conditions. Require the changed artifacts, verification results and unresolved gaps in return. Otherwise run the independent checks directly and keep separate notes.
 +Isolate outputs, ports, caches and temporary workspaces. If those cannot be isolated, sequence just the conflicting operations.
 +Aggregate by evidence location, merge duplicate findings, and reproduce disagreements at the same revision. Compare coverage against the original partition, including missing returns.
 +Recheck the combined behavior after shared state changes. Report gaps rather than treating absent reports as clean.
@@ -1992,16 +1792,6 @@
 -**Reply:** the explanation itself, never a report about what you did or delivered. Lead with the main point, then the plain account of what it is, how it works, and why, and the threads worth chasing with `how` or `why`.
 +Walk one example with state before and after. Change a single condition and ask the learner to predict the result when an interactive lesson is wanted. Use the mismatch to identify a prerequisite, not to repeat the same explanation.
 +For a multi-session course, agree on a mission, stage exercises by prerequisite and keep progress in an approved workspace. End with a transfer task the learner can solve without copying the example.
---- a/skills/technical-writing/SKILL.md
-+++ b/skills/technical-writing/SKILL.md
-@@ -1,6 +1,6 @@
- ---
- name: technical-writing
--description: "Layered technical-writing standard: Diátaxis structure, Google developer style sentences, STE instruction rules, Global English syntax. Use for /technical-writing or when writing or reviewing docs, RFCs, readmes, PR descriptions, or commit messages."
-+description: Choose a documentation type and write actionable technical guidance.
- disable-model-invocation: true
- ---
- 
 --- a/skills/typescript-best-practices/SKILL.md
 +++ b/skills/typescript-best-practices/SKILL.md
 @@ -1,7 +1,6 @@
@@ -2092,13 +1882,3 @@
 +26. Use the plain word: "use", not "utilize" or "leverage".
 +27. No metaphor, aphorism, personified code, or figurative verb where a literal phrase exists.
 +28. Write whole sentences with their articles and verbs. Spell out arrows and abbreviations.
---- a/skills/why/SKILL.md
-+++ b/skills/why/SKILL.md
-@@ -1,6 +1,6 @@
- ---
- name: why
--description: "Use for 'why does X work this way', 'why we picked Y', design rationale, regressions, postmortems, or data-backed thresholds. Returns a cited read on decisions and tradeoffs. Use how for runtime behavior."
-+description: Recover the reason for a decision from history and distinguish inference.
- disable-model-invocation: true
- ---
- 

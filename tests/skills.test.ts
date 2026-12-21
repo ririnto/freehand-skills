@@ -44,7 +44,7 @@ const checkLinks = (dir: string): void => {
 await test("skill references resolve from their referring document", () => {
   checkLinks(root);
 });
-await test("every command is indexed and only poteto-mode is automatically advertised", () => {
+await test("every command is indexed and matches its skill metadata", () => {
   assert.ok(!existsSync(path.join(root, "formal-verification", "SKILL.md")));
   for (const dir of readdirSync(root, { withFileTypes: true })) {
     if (dir.isDirectory()) {
@@ -52,14 +52,8 @@ await test("every command is indexed and only poteto-mode is automatically adver
       const source = readFileSync(path.join(root, name, "SKILL.md"), "utf-8");
       assert.match(name, /^[a-z0-9][a-z0-9_-]{0,39}$/u);
       assert.ok(source.startsWith(`---\nname: ${name}\ndescription: `), name);
-      if (name === "poteto-mode") {
-        assert.ok(!source.includes("disable-model-invocation: true"));
-      } else {
+      if (name !== "poteto-mode") {
         assert.ok(index.includes(`](../${name}/SKILL.md)`), name);
-        assert.ok(
-          source.includes("\ndisable-model-invocation: true\n---"),
-          name
-        );
       }
     }
   }

@@ -1,7 +1,6 @@
 ---
 name: tdd
 description: Drive one observable behavior through a failing test and minimal fix.
-disable-model-invocation: true
 ---
 
 # Test-Driven Development

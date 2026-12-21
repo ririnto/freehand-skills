@@ -1,7 +1,6 @@
 ---
 name: code-review
 description: Review a fixed diff against the spec and repository standards separately.
-disable-model-invocation: true
 ---
 
 # Code Review

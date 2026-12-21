@@ -1,7 +1,6 @@
 ---
 name: development
 description: Choose a development playbook, language conventions and runtime checks.
-disable-model-invocation: true
 ---
 
 # Development
