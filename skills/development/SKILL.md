@@ -5,15 +5,17 @@ description: Implement, debug, refactor, or validate software changes through th
 
 # Development
 
-When a consequential invariant lacks a check, read [create a formal verification skill](../create-formal-verification-skill/SKILL.md).
-
 Make reversible decisions within scope.
 Ask when a choice changes the requested outcome, needs missing authority, or risks user data.
-For a named host, project thread, shared checkout, or new worktree, [confirm who can write where](https://github.com/ririnto/workgraph/blob/25e5f2ae1975bc81c1a83f06fa141257c5eb7581/skills/delivery/references/project-ownership.md).
 For changes shared across projects, prove the behavior in one consumer before porting it.
 
-Use the [bug fix](playbooks/bug-fix.md), [refactoring](playbooks/refactoring.md), or [performance](playbooks/performance.md) playbook when it matches the task.
 For new behavior, model states and transitions when they exclude invalid states or simplify branching.
+
+## Choose a playbook
+
+- [Bug fix](playbooks/bug-fix.md)
+- [Refactoring](playbooks/refactoring.md)
+- [Performance](playbooks/performance.md)
 
 ## Implement and verify
 
@@ -22,13 +24,32 @@ Use the project's existing commands and verify the result through an affected co
 Extend existing coverage for a changed requirement, requested test, or credible uncovered regression.
 Keep passing evidence while its inputs, toolchain, and behavior remain valid.
 
-Read only the guidance that applies to the change.
+## Choose a reference
 
-- For dependency behavior, code structure, tooling, or test maintenance, open the relevant section of [Project changes](https://github.com/ririnto/workgraph/blob/25e5f2ae1975bc81c1a83f06fa141257c5eb7581/skills/development/references/project-changes.md).
-- For [lint rules](https://github.com/ririnto/workgraph/blob/25e5f2ae1975bc81c1a83f06fa141257c5eb7581/skills/development/references/lint.md), [wrappers](https://github.com/ririnto/workgraph/blob/25e5f2ae1975bc81c1a83f06fa141257c5eb7581/skills/development/references/dependencies.md#hashes-and-wrappers), or [calendar releases](https://github.com/ririnto/workgraph/blob/25e5f2ae1975bc81c1a83f06fa141257c5eb7581/skills/development/references/dependencies.md#calendar-releases), follow the procedure for the changed tool.
-- For source changes, use [Java](references/java.md), [Kotlin](references/kotlin.md), [persistence](https://github.com/ririnto/workgraph/blob/25e5f2ae1975bc81c1a83f06fa141257c5eb7581/skills/development/references/persistence.md), [JavaScript](references/javascript.md), [TypeScript](references/typescript.md), [React and Electron](references/react-electron.md), [Python](references/python.md), [Node.js tooling](references/nodejs.md), [shell](references/shell.md), [Go](references/go.md), or [Rust](references/rust.md) as relevant.
-- For [Markdown](references/markdown.md) or [agent instructions](references/instruction-design.md), check the changed document through its normal reader or host.
-- For new abstractions or a change to branching, see [structure](https://github.com/ririnto/workgraph/blob/25e5f2ae1975bc81c1a83f06fa141257c5eb7581/skills/development/references/structure.md) or [control flow](references/control-flow.md).
-- For visual flows, interleavings, proofs, or release-triggered checks, use [runtime and formal evidence](references/runtime-formal-evidence.md).
+Open only the sections that apply to the change.
 
-When the assignment includes publishing or integrating the result, use the [pull request procedure](https://github.com/ririnto/workgraph/blob/25e5f2ae1975bc81c1a83f06fa141257c5eb7581/skills/delivery/references/pull-requests.md).
+| Task | Guidance |
+| --- | --- |
+| Change code, comments, tests or lint tooling | [Project changes](references/project-changes.md) |
+| Update dependencies, wrappers or release versions | [Dependencies](references/dependencies.md) |
+| Change an abstraction or control flow | [Structure](references/structure.md) |
+| Verify documentation through its normal reader | [Markdown](references/markdown.md) |
+| Verify a skill through its host | [Agent instructions](references/instruction-design.md) |
+| Verify visual flows, interleavings, proofs or releases | [Runtime and formal evidence](references/runtime-formal-evidence.md) |
+
+### Source changes
+
+- [JVM conventions](references/jvm.md)
+  - [Java](references/java.md)
+  - [Kotlin](references/kotlin.md)
+  - [Persistence](references/persistence.md)
+- JavaScript ecosystem
+  - [JavaScript](references/javascript.md)
+  - [TypeScript](references/typescript.md)
+  - [React and Electron](references/react-electron.md)
+  - [Node.js tooling](references/nodejs.md)
+- Scripts and systems
+  - [Python](references/python.md)
+  - [Shell](references/shell.md)
+  - [Go](references/go.md)
+  - [Rust](references/rust.md)

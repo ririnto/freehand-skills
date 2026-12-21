@@ -2,3 +2,4 @@ node_modules/
 .lake/
 .DS_Store
 __pycache__/
+.node-version
