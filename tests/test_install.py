@@ -87,6 +87,33 @@ class Installation(unittest.TestCase):
             self.assertEqual(skill.read_text(), 'project verification')
             self.assertTrue((dest / 'poteto-mode').is_symlink())
 
+    def test_installer_repoints_existing_links_without_touching_their_targets(self):
+        with TemporaryDirectory(prefix='skill checkout ') as tmp:
+            home = Path(tmp)
+            old = home / 'prior checkout' / 'poteto-mode'
+            old.mkdir(parents=True)
+            prior = old / 'SKILL.md'
+            prior.write_text('previous skill')
+            dest = home / 'skills'
+            dest.mkdir()
+            link = dest / old.name
+            link.symlink_to(old)
+            subprocess.run([ROOT / 'install.sh', dest], check=True)
+            self.assertEqual(link.readlink(), SKILLS / old.name)
+            self.assertEqual(prior.read_text(), 'previous skill')
+            self.assertFalse((old / old.name).exists())
+
+    def test_relative_install_destination_ignores_cdpath(self):
+        with TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            elsewhere = home / 'elsewhere'
+            other_skills = elsewhere / 'skills'
+            other_skills.mkdir(parents=True)
+            with patch.dict(os.environ, {'CDPATH': str(elsewhere)}):
+                subprocess.run([ROOT / 'install.sh', 'skills'], cwd=home, check=True)
+            self.assertEqual((home / 'skills/poteto-mode').readlink(), SKILLS / 'poteto-mode')
+            self.assertEqual(list(other_skills.iterdir()), [])
+
     def test_collision(self):
         with TemporaryDirectory() as tmp:
             dest = Path(tmp)

@@ -16,7 +16,9 @@ cd ..
 freehand skills
 ```
 
-Keep the clone in place. The installer links each skill under `$FREEHAND_HOME/skills` or `~/.freehand/skills` and refuses conflicting names before creating links.
+Keep the clone in place.
+The installer creates and enters `$FREEHAND_HOME/skills` or `~/.freehand/skills`, then links each distributed skill with `ln -snf "$src" .` using its absolute path.
+It replaces same-name symbolic links and refuses to overwrite ordinary files or directories before changing any link.
 For a trusted project only, run `./install.sh /path/to/project/.agents/skills` instead. Do not commit those machine-specific links.
 The checkout itself uses `.agents/skills` as a relative link to `skills/`.
 [The repository’s formal verification skill](skills/formal-verification/SKILL.md) is project-local and is not installed globally or into other projects.
