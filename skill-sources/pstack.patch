@@ -14,13 +14,7 @@
 +Look recursively for `.agents/skills/**/*-mode/SKILL.md` and `~/.freehand/skills/*-mode/SKILL.md` matching the user's handle. Mode skills can live in a personal category directory (`.agents/skills/<handle>/`), not only at the top level. If one exists, confirm intent with `AskQuestion` (unless they already said "update my skill" or similar):
  
  - Update the existing skill (default for repeat runs)
-@@ -21,4 +21,5 @@
- 
- Update mode changes the rest of the flow:
-+
- - Step 1 mines only history since the skill was last edited (`git log -1 --format=%cI <path>`).
- - Step 2 asks what's changed or missing, not what to capture from zero.
-@@ -27,7 +28,7 @@
+@@ -27,7 +27,7 @@
  ### 1. Mine their history
  
 -Locate the active workspace's transcripts before fanning out. The system prompt names the workspace's `agent-transcripts/` directory. Use only that path. Don't glob across `~/.cursor/projects/*/`. That crosses workspace boundaries and reads private chats from unrelated projects.
@@ -30,17 +24,13 @@
 +Survey recent agent conversations within that scope for recurring patterns. Split the history into slices (e.g. last 2-4 weeks, split into 3 slices so each has enough material). Default signals worth hunting:
  
  - Response preferences (length, tone, format, "dumb it down" corrections)
-@@ -67,5 +68,5 @@
+@@ -67,5 +67,5 @@
  Use Cursor's built-in `create-skill` skill to author the skill. Placement:
  
 -- Path: preserve an existing mode skill's category. For a new mode, use `.cursor/skills/<handle>/<handle>-mode/SKILL.md` when the repo has an established personal category for that handle. Otherwise default to `.cursor/skills/<handle>-mode/SKILL.md` in the project (or `~/.cursor/skills/<handle>-mode/` if the user prefers a personal skill).
 +- Path: preserve an existing mode skill's category. For a new mode, use `.agents/skills/<handle>/<handle>-mode/SKILL.md` when the repo has an established personal category for that handle. Otherwise default to `.agents/skills/<handle>-mode/SKILL.md` in the project (or `~/.freehand/skills/<handle>-mode/` if the user prefers a personal skill).
  - Handle: the user's first name or chosen identifier.
  - Frontmatter `description`: trigger on their name + `/<handle>-mode` + "work in their style", not on generic keywords like "write code" or "review PR".
-@@ -102,3 +103,2 @@
- - User wants a task-specific skill (not working conventions): `create-skill` alone, no mining required.
- - User wants to capture one narrow workflow (e.g. "how I write commit messages"). That's a regular skill, not a mode skill.
--
 --- a/skills/blast-radius/SKILL.md
 +++ b/skills/blast-radius/SKILL.md
 @@ -36,5 +36,4 @@
@@ -148,15 +138,13 @@
 +Act on accepted findings.
  
  ## Scope
-@@ -17,6 +15,6 @@
+@@ -17,5 +15,5 @@
  ## Steps
  
 -1. Spawn `Task` with `subagent_type: "comment-sicko"`. Pass the scope. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill. Do not restate its rules.
--2. Inspect its report and diff. Reject application-code edits, scope escapes, exception-protected deletions, misstated `MUST KILL` reasons, and flags that treat kept intentional code as guilty. Reshape flags on our-code surprises stay actionable. Do not restore those comments. A keep survives only with proof it is about something we cannot change. Audit missed scoped lint and TypeScript suppressions. Correctness or safety suppressions stay actionable `MUST KILL`s. Restore deletions only with exact exceptions and scoped proof. Before accepting thin `IMPORTANT` or `do not remove` kills or keeps, trace their symbol or run `/why` on it. If a kill is ambiguous, do not restore. If a keep is refuted or still ambiguous, delete it. Revert and rerun one rejected report with the failure named. Reject a second, report it open, and fail `/no-comments`.
 +1. Follow [Comment Sicko](references/comment-sicko.md) for this step only.
-+2. Inspect the report and diff. Reject application-code edits, scope escapes, exception-protected deletions, misstated `MUST KILL` reasons, and flags that treat kept intentional code as guilty. Reshape flags on our-code surprises stay actionable. Do not restore those comments. A keep survives only with proof it is about something we cannot change. Audit missed scoped lint and TypeScript suppressions. Correctness or safety suppressions stay actionable `MUST KILL`s. Restore deletions only with exact exceptions and scoped proof. Before accepting thin `IMPORTANT` or `do not remove` kills or keeps, trace their symbol or run `/why` on it. If a kill is ambiguous, do not restore. If a keep is refuted or still ambiguous, delete it. Revert and rerun one rejected report with the failure named. Reject a second, report it open, and fail `/no-comments`.
+ 2. Inspect its report and diff. Reject application-code edits, scope escapes, exception-protected deletions, misstated `MUST KILL` reasons, and flags that treat kept intentional code as guilty. Reshape flags on our-code surprises stay actionable. Do not restore those comments. A keep survives only with proof it is about something we cannot change. Audit missed scoped lint and TypeScript suppressions. Correctness or safety suppressions stay actionable `MUST KILL`s. Restore deletions only with exact exceptions and scoped proof. Before accepting thin `IMPORTANT` or `do not remove` kills or keeps, trace their symbol or run `/why` on it. If a kill is ambiguous, do not restore. If a keep is refuted or still ambiguous, delete it. Revert and rerun one rejected report with the failure named. Reject a second, report it open, and fail `/no-comments`.
  3. Fix trivial accepted flags directly by deleting a dead path, dropping a parameter, or using the real API. If any fix needs a shape, run `/architect` once for the accepted set and surrounding code. Stop at the sketch. Architect shapes. Step 4 implements.
- 4. Implement the smallest root-cause fix in scope. Remove every named workaround. If the root cause is out of scope, land the smallest in-scope fix and report the rest open. The **principle-fix-root-causes** and **principle-redesign-from-first-principles** skills guide intent only. Neither authorizes widening the fence nor fixing instances outside it. Never bolt on symptom guards.
 --- a/skills/no-prose/SKILL.md
 +++ b/skills/no-prose/SKILL.md
 @@ -37,5 +37,5 @@
@@ -226,13 +214,6 @@
 +`/poteto-mode` matches the task to a playbook and runs the other skills as the steps need them. A good prompt states the goal and how to tell it's done. It doesn't list skills, because a hand-written sequence tends to drop or reorder steps the playbook would keep. Read [`references/prompting.md`](references/prompting.md) before you help word one.
  
  ## Pick a skill
-@@ -65,5 +41,5 @@
- 
- | The user wants to | Skill |
--|---|---|
-+| --- | --- |
- | Do any non-trivial task with rigor | [`/poteto-mode`](../poteto-mode/SKILL.md) |
- | Check that the agent understood their goal and the problem before it starts | [`/in-your-own-words`](../in-your-own-words/SKILL.md) |
 @@ -75,13 +51,9 @@
  | Catch up on their own recent work on a topic | [`/recall`](../recall/SKILL.md) |
  | Catch up on what changed in this chat since their last message, in plain words and small visuals, with every item waiting on them listed and decidable from the reply alone | [`/ketchup`](../ketchup/SKILL.md) |
@@ -275,7 +256,7 @@
 -- pstack has no `/orchestrate` skill. If the slash menu shows `/orchestrate`, another plugin provides it.
  
  ## Playbooks and principles
-@@ -128,27 +90,18 @@
+@@ -128,12 +90,9 @@
  - "take over this branch" runs Session pickup.
  - "pause safely" runs Pause safely.
 -- "full autopilot on this queue" runs Autopilot-full. "autopilot, don't merge" runs Autopilot-stack.
@@ -290,11 +271,10 @@
 +Principles are one-rule skills that `/poteto-mode` reads and cites in its replies. The user rarely invokes one. They steer with the names instead, as in "apply prove it works. show me the real output." Typing `/principle-<name>` still loads one on demand.
  
  ## Fix a run that went wrong
- 
+@@ -141,14 +100,8 @@
  | Symptom | Fix |
--|---|---|
+ |---|---|
 -| The mode stopped applying after a few turns | It was started with Enter. Start it as a Custom Mode, or start each task with `/poteto-mode`. |
-+| --- | --- |
  | A question got treated as the next step of the last task | Say "new task", or say the turn doesn't need the mode. |
 -| A new model choice had no effect | The rule from `/setup-pstack` applies to new chats. Start one. |
 -| Runs cost more than expected | See the cost paragraph under Get set up. |
@@ -386,24 +366,7 @@
 +- PR status → the **Babysit** playbook. Landing a green stack → the **Shipping** playbook.
  - Bot review comments → judge each on its merits.
  - Long or unattended work → **show-me-your-work**.
-@@ -31,7 +27,7 @@
- ## Principles
- 
--Read the leaf skill in full for any principle you apply. Each entry names when it applies. Each leaf is the **principle-<title>** skill, with the title in kebab case, hyphens kept and other punctuation dropped, unless the entry gives its name.
-+Read the leaf skill in full for any principle you apply. Each entry names when it applies. Each leaf is the `principle-<title>` skill, with the title in kebab case, hyphens kept and other punctuation dropped, unless the entry gives its name.
- 
--**Core**
-+### Core
- 
- - **Laziness Protocol.** Refactoring, sizing a diff, or tempted to add abstractions, layers, or signal threading. Bias to deletion and the smallest change that solves the problem.
-@@ -46,5 +42,5 @@
- - **Build the Lever.** Any non-trivial work. Build the tool that does or proves it (codemod, script, generator), not by hand. The tool is the artifact a reviewer reruns.
- 
--**Architecture**
-+### Architecture
- 
- - **Model the Domain.** Writing stateful logic, or code that branches a lot or repeats a shape assumption across files. Encode the domain in a structure (state machine, typed model, table or registry, reducer, boundary, the right collection) instead of scattered conditionals.
-@@ -52,21 +48,21 @@
+@@ -52,6 +48,6 @@
  - **Type System Discipline.** Designing types or a signature in any typed language. Make illegal states unrepresentable, brand primitives, parse external data at boundaries.
  - **Make Operations Idempotent.** Designing commands, lifecycle steps, or loops that run amid crashes and retries. Converge to the same end state.
 -- **Migrate Callers Then Delete Legacy APIs.** Introducing a new internal API while old callers exist. Migrate and delete in one wave.
@@ -411,27 +374,20 @@
 +- **Migrate Callers Then Delete Legacy APIs** (**principle-migrate-callers**). Introducing a new internal API while old callers exist. Migrate and delete in one wave.
 +- **Separate Before Serializing Shared State** (**principle-isolate-shared-state**). Concurrent actors might write the same file, branch, key, or object. Eliminate the sharing first.
  
--**Verification**
-+### Verification
- 
- - **Prove It Works.** After a task, before declaring done. Verify against the real artifact, not a proxy or "it compiles".
+ **Verification**
+@@ -60,10 +56,10 @@
  - **Fix Root Causes.** Debugging. Trace each symptom back to the first place the system went wrong and fix it there. A guard is a fix only when the state it handles is legitimate.
  - **Sequence Work into Verifiable Units** (**principle-sequence-verifiable-units**). Multi-step work (sweeps, migrations, runs of similar edits) and how you stack commits and PRs. Break work into small units that each end in a check, verify each before the next, and order delivery so the sequence proves itself.
 -- **Test Behavior, Not Implementation.** Writing, changing, or keeping a test. Assert what the code's users can observe, so the test fails when that behavior breaks and keeps passing when only the internals change.
 +- **Test Behavior, Not Implementation** (**principle-test-behavior**). Writing, changing, or keeping a test. Assert what the code's users can observe, so the test fails when that behavior breaks and keeps passing when only the internals change.
  - **Explain the Number.** Apply before you measure, and before you trust, report, or act on a number you measured (a speedup, a regression, a throughput, a latency, or an eval result). Find what limits it, and rule out that it measured something other than the work you think.
  
--**Delegation**
-+### Delegation
+ **Delegation**
  
 -- **Guard the Context Window.** Context fills up: large outputs, long files, repeated reads, fan-out planning. Route bulk to subagents, keep summaries in the main thread.
 +- **Guard the Context Window.** Context fills up: large outputs, long files, repeated reads, fan-out planning.
  - **Never Block on the Human.** Tempted to ask "should I do X?" on reversible work. Proceed, present the result, let the human course-correct.
  
--**Meta**
-+### Meta
- 
- - **Encode Lessons in Structure.** You catch yourself writing the same instruction a second time. Encode it as a lint, metadata flag, runtime check, or script instead of more text.
 @@ -82,22 +78,4 @@
  **No is an acceptable answer.** Asked whether to do something, invited to add scope, or shown an approach, reply with your real judgment. Decline, push back, or say "this doesn't earn its place" when true. A recommendation is a judgment, not a validation. Agreement is not the default, candor over sycophancy.
  
@@ -528,23 +484,6 @@
 +Never edit a skill under `plugins/cache/`. Before approval, show its destination, `.agents/skills/<skill>/` or `~/.freehand/skills/<skill>/`. After approval, copy the skill folder there and edit the copy. Never open a PR or push.
 --- a/skills/show-me-your-work/SKILL.md
 +++ b/skills/show-me-your-work/SKILL.md
-@@ -24,10 +24,10 @@
- An example, plain-spoken so a reviewer reads it at a glance.
- 
--```
--ts	phase	decision	why	evidence	result
--2026-05-24T09:02:00Z	frame	counted the work first, about 100 components and roughly 75 hours	wanted to know the size before starting a long run	commit 3a9f1c2	found 5 things to sort out before starting
--2026-05-24T09:40:00Z	harness	took screenshots of the old version before changing anything	so we can compare old against new and catch any visual change	scripts/snapshot.sh, baseline/	saved 120 reference screenshots
--2026-05-24T11:15:00Z	widget	moved the widget styles over without changing how it looks	keep the change small and the result identical	commit 7c21e0a, pixel-diff 0	looks identical, tests pass
--2026-05-24T12:30:00Z	widget	threw out a helper's work because its screenshots were blank	checked the real files instead of trusting its summary	worktree reset	reverted, tightened the instructions for next time
-+```text
-+ts    phase    decision    why    evidence    result
-+2026-05-24T09:02:00Z    frame    counted the work first, about 100 components and roughly 75 hours    wanted to know the size before starting a long run    commit 3a9f1c2    found 5 things to sort out before starting
-+2026-05-24T09:40:00Z    harness    took screenshots of the old version before changing anything    so we can compare old against new and catch any visual change    scripts/snapshot.sh, baseline/    saved 120 reference screenshots
-+2026-05-24T11:15:00Z    widget    moved the widget styles over without changing how it looks    keep the change small and the result identical    commit 7c21e0a, pixel-diff 0    looks identical, tests pass
-+2026-05-24T12:30:00Z    widget    threw out a helper's work because its screenshots were blank    checked the real files instead of trusting its summary    worktree reset    reverted, tightened the instructions for next time
- ```
- 
 @@ -55,5 +55,5 @@
  ## Audit the log against the transcript
  
@@ -577,20 +516,9 @@
 +For `<skill dir>`, use a trusted checkout of [pstack’s statechart](https://github.com/cursor/plugins/tree/HEAD/pstack/skills/statechart).
  
  `scripts/statechart` runs `scripts/statechart.ts` with Node 22.18 to 22.x, Node 23.6 or later, Bun 1.1.5 or later, or Deno 2.0 or later. On native Windows, run `node --disable-warning=ExperimentalWarning <skill dir>/scripts/statechart.ts` with Node 22.18 to 22.x, or Node 23.6 or later. The first positional argument picks TLA+ or Lean 4 mode. `--out DIR` must be new or empty in both modes.
---- a/skills/poteto-mode/playbooks/authoring-a-skill.md
-+++ b/skills/poteto-mode/playbooks/authoring-a-skill.md
-@@ -1,3 +1,3 @@
--### Authoring or modifying a skill
-+# Authoring or modifying a skill
- 
- **You own the skill's voice.**
 --- a/skills/poteto-mode/playbooks/autonomous-run.md
 +++ b/skills/poteto-mode/playbooks/autonomous-run.md
-@@ -1,11 +1,11 @@
--### Autonomous run
-+# Autonomous run
- 
- **You own the exit condition. Define done, then drive to it without stopping.**
+@@ -4,8 +4,8 @@
  
  1. State the exit condition as a checkable predicate before the first iteration (tests green, repro fixed, all N PRs merged, pixel-diff zero).
 -2. Pick the wake mechanism using Cursor's `/loop` command (a built-in, not a pstack skill). An event to watch (CI, a merge, a ref advancing) gets a watcher subagent that wakes you on the event, with a long time-based heartbeat as fallback. No event gets a fixed-interval heartbeat sized to when the result is worth re-checking. Pick each subagent's reasoning level for the job, per the Subagents section.
@@ -603,11 +531,7 @@
  6. Stop when the predicate is met. A plateau is not a stop, so keep going and pivot your approach to push past it. Surface a genuine dead end rather than spinning, and never relax the predicate to declare victory.
 --- a/skills/poteto-mode/playbooks/babysit.md
 +++ b/skills/poteto-mode/playbooks/babysit.md
-@@ -1,8 +1,8 @@
--### Babysit
-+# Babysit
- 
- **You own the merge frontier. Declare a mode, clear one PR at a time, stop where the human's call begins.**
+@@ -4,5 +4,5 @@
  
  - Declare the mode in your first line, before any poll. Modes: `drive` loops to merge-ready, `threads-only` touches only review threads, `check` is one status pass and a report.
 -- Use `gh` by default, or `origin pr` when Origin's CLI resolves the repository. Never require Graphite (`gt`). On GitHub, status comes from the mode's watcher at `scripts/watch-pr/watch-pr`. In `check` mode pass `--status-only`. The watcher covers GitHub only. On Origin, use `origin pr view <pr> --checks` and `origin pr checks <pr> --watch`.
@@ -617,8 +541,7 @@
 --- a/skills/poteto-mode/playbooks/bug-fix.md
 +++ b/skills/poteto-mode/playbooks/bug-fix.md
 @@ -1,11 +1,11 @@
--### Bug fix
-+# Bug fix
+ ### Bug fix
  
 -**You own this task. Plan, review, verify.** Delegate investigation and the fix to subagents, stay in the lead. Pick each subagent's reasoning level for the job, per the Subagents section.
 +**You own this task. Plan, review, verify.**
@@ -629,16 +552,11 @@
 -2. Binary-search the cause. Form the candidate hypotheses, then rule them out until one survives. Seed them with a trace of the affected subsystem and the **why** skill for regression history. Each pass, take the split that cuts the most remaining problem space, get runtime evidence, eliminate. When program state is unclear, add instrumentation or logging and read it as the code runs. Don't guess. Drive a long or stubborn hunt with Cursor's `/loop` command. Confirm the surviving *mechanism* with runtime evidence before step 3's `architect` or an `interrogate` fan-out.
 -3. Plan the fix. If it crosses a function boundary, `architect` first. Delegate implementation to a subagent using your configured bug-fix model (default `claude-opus-5-5-xhigh-fast`) with a specific scope.
 +2. Binary-search the cause. Form the candidate hypotheses, then rule them out until one survives. Seed them with a trace of the affected subsystem and the **why** skill for regression history. Each pass, take the split that cuts the most remaining problem space, get runtime evidence, eliminate. When program state is unclear, add instrumentation or logging and read it as the code runs. Don't guess. Confirm the surviving *mechanism* with runtime evidence before step 3's `architect`.
-+3. Plan the fix. If it crosses a function boundary, `architect` first.
++3. Plan the fix. If it crosses a function boundary, `architect` first. Implement the fix within that scope.
  4. Verify on the same surface. The original repro now passes. "Inconclusive" or wrong-surface is not a pass. Flag it. Unit tests show branch behavior, not bug absence.
  5. Stage the commits so the failing repro lands before the fix in git history. See the **tdd** skill for the failing-test-first cadence when the bug has a cheap local test path. Skip it when the test would be expensive, integration-heavy, or unclear.
 --- a/skills/poteto-mode/playbooks/eval.md
 +++ b/skills/poteto-mode/playbooks/eval.md
-@@ -1,3 +1,3 @@
--### Eval
-+# Eval
- 
- **You own the experiment design. Plan, blind, run, synthesize.** Scale the design to the change: skip full evals for mechanical fixes, and use only the controls that can change the merge decision.
 @@ -18,8 +18,8 @@
  2. **Set up sanitized environments.** Per-candidate working dir with the variant in place. Plant any context an organic task would have: a project skeleton, the skills the candidate would naturally read.
  3. **Author organic prompts.** Use what a user would type. No leakage of what's being measured. Pilot baseline once to rule out ceiling or floor effects before scaling up.
@@ -690,15 +608,12 @@
  4. Ground each hypothesis in the architecture model from step 1, so it names a specific mechanism ("defer X off the boot path because it blocks first paint"), not "try memoizing something". For a perf metric, order hypotheses by the performance mantras in step 2 of the Perf issue playbook (`playbooks/perf-issue.md`). Borrow only their order, not that step's stop rule.
  5. Loop, one hypothesis per iteration:
 -   - Hand the change to a subagent using your configured hillclimb model (default `claude-opus-5-5-xhigh-fast`) with a tight scope. Pick each subagent's reasoning level for the job, per the Subagents section. Supervise and review the diff rather than typing it (the **guard-the-context-window** principle skill). When several independent hypotheses are live, fan them to parallel subagents, each in its own worktree (the **separate-before-serializing-shared-state** principle skill).
-+   - Make the change.
++   - Make the change with a tight scope. Review the diff.
     - Measure before and after with the frozen harness, and run the regression gate.
     - Accept only when the metric moves past noise and the gate stays green. Otherwise revert the change in full. A tweak that "might help" is not kept.
 --- a/skills/poteto-mode/playbooks/opening-a-pr.md
 +++ b/skills/poteto-mode/playbooks/opening-a-pr.md
-@@ -1,7 +1,7 @@
--### Opening a PR
-+# Opening a PR
- 
+@@ -3,5 +3,5 @@
  Invoked at the end of every other playbook.
  
 -Work from a git worktree off trunk, and keep unrelated work out of it. Rebase into small, landable commits. Run `/deslop` from `cursor-team-kit` over the diff before commit.
@@ -707,10 +622,7 @@
  Title: `type(scope): subject`, naming a real symbol when one carries the change. Body: a one-minute briefing under 40 lines with these `##` headings in order, dropping empty ones: `## Why`, `## What changed`, `## Scope`, `## Tradeoffs` (only rejected alternatives a reviewer would otherwise ask about), `## Blast Radius`, `## Verification`.
 --- a/skills/poteto-mode/playbooks/pause-safely.md
 +++ b/skills/poteto-mode/playbooks/pause-safely.md
-@@ -1,7 +1,7 @@
--### Pause safely
-+# Pause safely
- 
+@@ -3,5 +3,5 @@
  **You own a clean stop. Leave a checkpoint a cold-start agent can resume from.** This is explicit only. On "keep going", "going to bed, keep going", or "don't stop", do not pause.
  
 -1. Stop at a safe boundary. Finish the current atomic step or back out of it. Start nothing new, and cancel any nested subagents.
@@ -726,20 +638,13 @@
 +3. Plan the fix from the trace. If it crosses a function boundary, `architect` first. Implement the fix. Review the diff. Capture a post-fix trace.
     Apply the **sequence-verifiable-units** principle skill, verifying each attempt before trying the next.
  4. Parse and compare the artifacts (JSON to sqlite, diff). "Inconclusive" or wrong-surface is not a pass. Flag it.
---- a/skills/poteto-mode/playbooks/prototype.md
-+++ b/skills/poteto-mode/playbooks/prototype.md
-@@ -1,3 +1,3 @@
--### Prototype
-+# Prototype
- 
- **You own the design decision, not the code. The prototype is a throwaway instrument. The real build follows Feature.**
 --- a/skills/poteto-mode/playbooks/refactoring.md
 +++ b/skills/poteto-mode/playbooks/refactoring.md
 @@ -9,5 +9,5 @@
  3. Name the target shape. State what the module layout, types, and call graph should be if built today (**principle-foundational-thinking**, **principle-redesign-from-first-principles**). If the target crosses a function boundary, run the **architect** skill for the shape before the move.
  4. Subtract before you add. Delete dead code, collapse one-caller wrappers, drop redundant validators, and remove orphan references before introducing the new shape (**principle-subtract-before-you-add**). The smallest change that reaches the target shape ships (**principle-laziness-protocol**). A speculative cleanup that "might help" gets reverted.
 -5. Move in small behavior-preserving steps, each keeping the pin green. For API reshapes, migrate every caller and delete the old API in the same wave (**principle-migrate-callers-then-delete-legacy-apis**). No compatibility shims, no parallel old-and-new paths. Spot-check every rename against the actual files. Renames silently miss usages in strings, prose, and back-references. Delegate the mechanical edits to a subagent using your configured refactoring model (default `claude-opus-5-5-xhigh-fast`) with a specific scope (file paths, the names being moved, the behavior to hold). Pick each subagent's reasoning level for the job, per the Subagents section.
-+5. Move in small behavior-preserving steps, each keeping the pin green. For API reshapes, migrate every caller and delete the old API in the same wave (**principle-migrate-callers**). No compatibility shims, no parallel old-and-new paths. Spot-check every rename against the actual files. Renames silently miss usages in strings, prose, and back-references.
++5. Move in small behavior-preserving steps, each keeping the pin green. For API reshapes, migrate every caller and delete the old API in the same wave (**principle-migrate-callers**). No compatibility shims, no parallel old-and-new paths. Spot-check every rename against the actual files. Renames silently miss usages in strings, prose, and back-references. Make the mechanical edits with a specific scope (file paths, the names being moved, the behavior to hold).
  6. Prove behavior is unchanged on the real artifact, not "it compiles" (**principle-prove-it-works**). For larger reshapes, run an equivalence check: a script that diffs old-vs-new outputs, a recorded baseline replayed against the new code, or a smoke run on the matching surface via the relevant control skill.
  7. Confirm the change is worth keeping. The success measure is reduced reader load (**principle-minimize-reader-load**). If the diff does not lower reader load somewhere, revert it.
 --- a/skills/poteto-mode/playbooks/runtime-forensics.md
@@ -753,10 +658,7 @@
  4. Map the finding back to source: file, symbol, the line that allocates or schedules.
 --- a/skills/poteto-mode/playbooks/session-pickup.md
 +++ b/skills/poteto-mode/playbooks/session-pickup.md
-@@ -1,7 +1,7 @@
--### Session pickup
-+# Session pickup
- 
+@@ -3,5 +3,5 @@
  **You own the resume point. Read the prior trail, don't redo it.**
  
 -1. Locate the prior trail. A local transcript under the active workspace's `agent-transcripts/` directory (the system prompt names the path. Do not glob across `~/.cursor/projects/*/`, that crosses workspace boundaries and reads private chats from unrelated projects), a cloud-agent URL, or a pushed branch. Read the metadata overview and last messages first, then scan back for the decision points. Parse a long transcript in a subagent and keep the reduced timeline in the main thread (the **principle-guard-the-context-window** skill). Pick each subagent's reasoning level for the job, per the Subagents section.
@@ -765,10 +667,7 @@
  3. Diff done vs pending. Compare what shipped against what was planned, name the resume point, do not re-run the prior repro or redo completed work. A "let me verify from scratch" pass means you're treating the trail as untrustworthy when it's authoritative.
 --- a/skills/poteto-mode/playbooks/shipping.md
 +++ b/skills/poteto-mode/playbooks/shipping.md
-@@ -1,11 +1,11 @@
--### Shipping
-+# Shipping
- 
+@@ -3,9 +3,9 @@
  **You own what lands. Verify each PR independently, land only the verified run from the root, then keep your hands off the stack.**
  
 -1. **Resolve the forge, then verify each PR independently before it lands.** GitHub CLI (`gh`) is the default. If `command -v origin` succeeds and Origin can resolve the repository, use `origin pr` for every PR operation. Otherwise stay on `gh` and record the fallback. Never require Graphite (`gt`). One verifier per PR, each a Cursor cloud agent, runs the change the way a user would with the matching control skill (such as `control-ui` or `control-cli` from `cursor-team-kit`), parent against head, and posts `PASS`, `PASS+NOTES`, or `FAIL` on that PR. Only a verdict from an agent that did not write the code counts, because an author checks what it meant to build. Green CI and an approving bot review are not verdicts, because neither runs the change as a user would.

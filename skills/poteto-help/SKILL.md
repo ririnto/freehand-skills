@@ -40,7 +40,7 @@ Follow the [FreeHand installation instructions](https://github.com/ririnto/freeh
 The default answer is `/poteto-mode`, which runs most of the others when its steps need them. Name a skill directly when the user wants more or less of something than the playbook gives. Read the skill before you recommend it, and give one example prompt.
 
 | The user wants to | Skill |
-| --- | --- |
+|---|---|
 | Do any non-trivial task with rigor | [`/poteto-mode`](../poteto-mode/SKILL.md) |
 | Check that the agent understood their goal and the problem before it starts | [`/in-your-own-words`](../in-your-own-words/SKILL.md) |
 | Get a prompt rewritten deeper, not bigger, before sending it: what a top professional would add, their raw material and methods, and an outside check. It returns the prompt and doesn't do the task | [`/sharpen`](../sharpen/SKILL.md) |
@@ -98,7 +98,7 @@ Principles are one-rule skills that `/poteto-mode` reads and cites in its replie
 ## Fix a run that went wrong
 
 | Symptom | Fix |
-| --- | --- |
+|---|---|
 | A question got treated as the next step of the last task | Say "new task", or say the turn doesn't need the mode. |
 | The reply claims success from a green build | Ask for the real command, flow, stored value, or profile. That's the prove-it-works principle. |
 

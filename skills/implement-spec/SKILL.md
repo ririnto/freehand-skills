@@ -27,7 +27,7 @@ The tickets are not a list of steps. They are a **task graph** with blocking rel
 
 5. Once a ticket is complete, merge its work to the integration branch.
 
-6. If this changes the **frontier** of available tickets, work on the newly available tickets.
+6. If this changes the **frontier** of available tickets, work on the new tickets.
 
 7. Once all tickets are complete, call the Skill tool with `code-review` on the integration branch. Fix all issues raised by the code review.
 

@@ -123,7 +123,7 @@ See [the root license file](LICENSE) for the distribution notices.
 | --- | --- |
 | `pnpm check` | Run all `check:*` tasks below. |
 | `pnpm check:skills` | Skill metadata, links and source sync behavior |
-| `pnpm check:docs` | Markdown formatting |
+| `pnpm check:docs` | Markdown formatting outside the upstream skill trees |
 | `pnpm check:lint` | Source formatting and lint rules |
 | `pnpm check:types` | TypeScript types |
 | `pnpm check:formal` | Publication gate example |

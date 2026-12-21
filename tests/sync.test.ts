@@ -39,6 +39,8 @@ await test("sync follows the fetched default branch and includes new files witho
     rmSync(cwd, { recursive: true, force: true });
   });
   const root = path.join(cwd, "upstream");
+  const call =
+    'Call the Skill tool twice, for "grilling" and "domain-modeling".';
   git(cwd, "init", "--quiet");
   mkdirSync(path.join(cwd, "skill-sources"));
   for (const file of ["sync-skills.ts", "skill-sources/manifest.ts"]) {
@@ -53,7 +55,7 @@ await test("sync follows the fetched default branch and includes new files witho
     git(repo, "init", "--quiet");
     const skill = path.join(repo, source.roots[0], name);
     mkdirSync(skill, { recursive: true });
-    writeFileSync(path.join(skill, "SKILL.md"), "Call the Skill tool.\n");
+    writeFileSync(path.join(skill, "SKILL.md"), `${call}\n`);
     git(repo, "add", ".");
     git(repo, "commit", "-qm", "baseline");
     git(repo, "update-ref", "refs/remotes/origin/release", "HEAD");
@@ -69,7 +71,7 @@ await test("sync follows the fetched default branch and includes new files witho
         `--- a/skills/${name}/SKILL.md
 +++ b/skills/${name}/SKILL.md
 @@ -1 +1,2 @@
- Call the Skill tool.
+ ${call}
 +Run directly.
 `
       );
@@ -80,6 +82,22 @@ await test("sync follows the fetched default branch and includes new files witho
       cwd,
       encoding: "utf-8"
     });
+  const patch = path.join(cwd, "skill-sources/matt.patch");
+  const validPatch = readFileSync(patch, "utf-8");
+  writeFileSync(
+    patch,
+    `--- a/skills/matt/SKILL.md
++++ b/skills/matt/SKILL.md
+@@ -1 +1 @@
+-${call}
++Read [grilling](../grilling/SKILL.md) and [domain-modeling](../domain-modeling/SKILL.md).
+`
+  );
+  const rewritten = sync();
+  assert.notEqual(rewritten.status, 0);
+  assert.match(rewritten.stderr, /Skill tool.*skills\/matt\/SKILL\.md/u);
+  assert.ok(!existsSync(path.join(cwd, "skills")));
+  writeFileSync(patch, validPatch);
   const first = sync();
   assert.equal(first.status, 0, first.stderr);
   const repo = path.join(root, "ririnto/workgraph");
@@ -108,7 +126,7 @@ await test("sync follows the fetched default branch and includes new files witho
   assert.equal(readFileSync(target, "utf-8"), "Fetched reference.\n");
   assert.equal(
     readFileSync(path.join(cwd, "skills/matt/SKILL.md"), "utf-8"),
-    "Call the Skill tool.\nRun directly.\n"
+    `${call}\nRun directly.\n`
   );
   git(cwd, "add", "skills");
   git(

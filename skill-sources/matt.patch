@@ -84,7 +84,7 @@
  Read the project's domain glossary (`GLOSSARY.md`) and any ADRs in the area you're touching first.
  
 -Then spawn a sub-agent with a fresh context window to walk the codebase. Don't follow rigid heuristics; explore organically and note where you experience friction:
-+Don't follow rigid heuristics; explore organically and note where you experience friction:
++Then walk the codebase. Don't follow rigid heuristics; explore organically and note where you experience friction:
  
  - Where does understanding one concept require bouncing between many small modules?
 @@ -69,3 +69,3 @@
@@ -195,7 +195,7 @@
 +5. Once a ticket is complete, merge its work to the integration branch.
  
 -6. If this changes the **frontier** of available tickets, kick off more **implementer subagents** to work on the new tickets. This allows for maximum concurrency.
-+6. If this changes the **frontier** of available tickets, work on the newly available tickets.
++6. If this changes the **frontier** of available tickets, work on the new tickets.
  
 -7. Once all tickets are complete, call the Skill tool with `code-review` on the integration branch. Fix all issues raised by the code review in a single fresh **implementer subagent**.
 +7. Once all tickets are complete, call the Skill tool with `code-review` on the integration branch. Fix all issues raised by the code review.
@@ -204,53 +204,6 @@
  
 -9. Clean up all **implementer subagent** worktrees.
 +9. Clean up all ticket worktrees.
---- a/skills/triage/AGENT-BRIEF.md
-+++ b/skills/triage/AGENT-BRIEF.md
-@@ -200,4 +200,5 @@
- 
- This is bad because:
-+
- - No category
- - Vague description ("the triage thing is broken")
---- a/skills/triage/OUT-OF-SCOPE.md
-+++ b/skills/triage/OUT-OF-SCOPE.md
-@@ -8,5 +8,5 @@
- ## Directory structure
- 
--```
-+```text
- .out-of-scope/
- ├── dark-mode.md
-@@ -21,5 +21,5 @@
- The file should be written in a relaxed, readable style, more like a short design document than a database entry. Use paragraphs, code samples, and examples to make the reasoning clear and useful to someone encountering it for the first time.
- 
--```markdown
-+````markdown
- # Dark Mode
- 
-@@ -52,5 +52,5 @@
- - #87: "Night theme for accessibility"
- - #134: "Dark theme option"
--```
-+````
- 
- ### Naming the file
---- a/skills/setup-matt-pocock-skills/domain.md
-+++ b/skills/setup-matt-pocock-skills/domain.md
-@@ -15,5 +15,5 @@
- Single-context repo (most repos):
- 
--```
-+```text
- /
- ├── GLOSSARY.md
-@@ -26,5 +26,5 @@
- Multi-context repo (presence of `GLOSSARY-MAP.md` at the root):
- 
--```
-+```text
- /
- ├── GLOSSARY-MAP.md
 --- a/skills/setup-matt-pocock-skills/SKILL.md
 +++ b/skills/setup-matt-pocock-skills/SKILL.md
 @@ -23,5 +23,5 @@
