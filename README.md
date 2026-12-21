@@ -17,14 +17,15 @@ freehand skills
 ```
 
 Keep the clone in place.
-The installer creates and enters `$FREEHAND_HOME/skills` or `~/.freehand/skills`, then links each distributed skill with `ln -snf "$src" .` using its absolute path.
+The installer creates and enters `$FREEHAND_HOME/skills` or `~/.freehand/skills`, then links the distributed skills using absolute paths.
 It replaces same-name symbolic links and refuses to overwrite ordinary files or directories before changing any link.
 For a trusted project only, run `./install.sh /path/to/project/.agents/skills` instead. Do not commit those machine-specific links.
 The checkout itself uses `.agents/skills` as a relative link to `skills/`.
 Only the creator ships here.
 Its output, `formal-verification`, belongs in the target repository.
 
-Update with `git pull --ff-only`, repeat the frozen install and rerun the installer. It removes retired links for `formal-verification`, `main-agent-contract` and `subagent-context` only if they point to this clone.
+Update with `git pull --ff-only`, repeat the frozen install and rerun the installer.
+When no destination is supplied, the installer removes dangling symbolic links in the FreeHand user skills directory.
 To uninstall, remove only the links to this clone. Never remove a project's own verification skill.
 
 ## Choose a workflow

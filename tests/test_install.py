@@ -18,14 +18,20 @@ class Installation(unittest.TestCase):
             home = Path(tmp)
             dest = home / 'skills'
             dest.mkdir()
-            retired = {'formal-verification', 'main-agent-contract', 'subagent-context'}
-            for name in retired:
-                (dest / name).symlink_to(SKILLS / name)
+            gone = dest / 'missing skill'
+            gone.symlink_to(SKILLS / gone.name)
+            hidden = dest / '.missing skill'
+            hidden.symlink_to('../missing target')
+            local_file = dest / 'notes.txt'
+            local_file.write_text('keep')
+            live = dest / 'live link'
+            live.symlink_to(local_file.name)
             for _ in range(2):
                 subprocess.run([ROOT / 'install.sh'], cwd=home, check=True)
-            for name in retired:
-                self.assertFalse((dest / name).is_symlink())
-                self.assertFalse((dest / name).exists())
+            self.assertFalse(gone.is_symlink())
+            self.assertFalse(hidden.is_symlink())
+            self.assertTrue(live.is_symlink())
+            self.assertEqual(local_file.read_text(), 'keep')
             expected = {f.parent.name for f in SKILLS.glob('*/SKILL.md')}
             reserved = {*ui.COMMANDS, *server.PAGE_COMMANDS}
             commands = usercommands.available(home, project=False, taken=reserved)
@@ -83,10 +89,13 @@ class Installation(unittest.TestCase):
             subprocess.run([ROOT / 'install.sh', dest], check=True)
             self.assertEqual(skill.read_text(), 'project verification')
             self.assertTrue((dest / 'poteto-mode').is_symlink())
-            owned = dest / 'subagent-context'
+            owned = dest / 'custom skill'
             owned.symlink_to(dest / 'formal-verification')
+            missing = dest / 'missing skill'
+            missing.symlink_to('missing target')
             subprocess.run([ROOT / 'install.sh', dest], check=True)
             self.assertEqual(owned.readlink(), dest / 'formal-verification')
+            self.assertTrue(missing.is_symlink())
 
     def test_installer_repoints_existing_links_without_touching_their_targets(self):
         with TemporaryDirectory(prefix='skill checkout ') as tmp:
