@@ -10,18 +10,16 @@ Draw how a TLA+ system moves between states or how a Lean 4 proof works, in the 
 
 ## Run
 
-Use the pinned upstream statechart runner linked below; FreeHand does not bundle its proof extractor. Resolve the runner from a trusted upstream checkout and use a scratch output directory. Elaborate only trusted project code. If the pinned toolchain is unavailable, report the missing chart evidence rather than treating the project proof pass as a chart.
+For `<skill dir>`, use a trusted checkout of [pstack’s statechart](https://github.com/cursor/plugins/tree/HEAD/pstack/skills/statechart).
 
-The [bundled publication gate](../create-formal-verification-skill/references/gate/README.md) illustrates a model and a separate Lean proof, not evidence about the target.
-
-`scripts/statechart` in the [pinned upstream skill](https://github.com/cursor/plugins/tree/6e5454d3122958dd6a90e7299668a37cf2440ec3/pstack/skills/statechart) runs `scripts/statechart.ts` with Node 22.18 to 22.x, Node 23.6 or later, Bun 1.1.5 or later, or Deno 2.0 or later. On native Windows, run `node --disable-warning=ExperimentalWarning <pstack-statechart-dir>/scripts/statechart.ts` with Node 22.18 to 22.x, or Node 23.6 or later. The first positional argument picks TLA+ or Lean 4 mode. `--out DIR` must be new or empty in both modes.
+`scripts/statechart` runs `scripts/statechart.ts` with Node 22.18 to 22.x, Node 23.6 or later, Bun 1.1.5 or later, or Deno 2.0 or later. On native Windows, run `node --disable-warning=ExperimentalWarning <skill dir>/scripts/statechart.ts` with Node 22.18 to 22.x, or Node 23.6 or later. The first positional argument picks TLA+ or Lean 4 mode. `--out DIR` must be new or empty in both modes.
 
 ### TLA+ models
 
 Work in a scratch folder outside the repo, write a TLA+ spec and its config, and run:
 
 ```sh
-<pstack-statechart-dir>/scripts/statechart SPEC.tla [--config FILE] [--view FILE] [--out DIR]
+<skill dir>/scripts/statechart SPEC.tla [--config FILE] [--view FILE] [--out DIR]
 ```
 
 The first TLA+ run installs TLC and Java with mise and needs network access. `--tactics` applies only to `.lean` files and exits 2 on `.tla` inputs.
@@ -31,7 +29,7 @@ The first TLA+ run installs TLC and Java with mise and needs network access. `--
 Run against a `.lean` file pinned to Lean `v4.34.1`, or a standalone `.lean` file with no `lean-toolchain`:
 
 ```sh
-<pstack-statechart-dir>/scripts/statechart FILE.lean THEOREM [--view FILE] [--tactics] [--out DIR]
+<skill dir>/scripts/statechart FILE.lean THEOREM [--view FILE] [--tactics] [--out DIR]
 ```
 
 - `THEOREM` takes a full declaration name or a unique dotted suffix in `FILE.lean`. Unsafe declarations and non-theorem definitions exit 2.
@@ -130,7 +128,7 @@ Show `chart.mmd` for TLA+, or `lemmas.mmd` first with `proof.mmd` as an optional
 
 For TLA+, the chart budget is 500 states counted by TLC on the config as written. Above 500 states, the command draws only bug paths and writes no `chart.mmd` when no rule breaks. It still checks each rule, and `report.md` gives the state count and each bug path. Shrink the model to draw the whole graph.
 
-Render charts with Pele per the [upstream rendering guide](https://github.com/cursor/plugins/blob/6e5454d3122958dd6a90e7299668a37cf2440ec3/pstack/skills/statechart/references/render.md) when the operator asks for an image or a chart is too large to read as text. Do not use another renderer unless the operator asks for it.
+Render charts with Pele per `references/render.md` when the operator asks for an image or a chart is too large to read as text. Do not use another renderer unless the operator asks for it.
 
 ## Hand off
 

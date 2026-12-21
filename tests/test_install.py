@@ -47,29 +47,31 @@ class Installation(unittest.TestCase):
                     self.assertIn(str(path), message)
                     self.assertTrue(message.endswith('example task'))
 
-    def test_explicit_commands_offer_matching_support_without_router(self):
-        routes = {
-            'implement': '../development/SKILL.md',
-            'implement-spec': '../implement/SKILL.md',
-            'development': '../create-formal-verification-skill/SKILL.md',
-            'create-formal-verification-skill': '../statechart/SKILL.md',
-            'pr': '../development/references/runtime-formal-evidence.md',
-            'delivery': '../pr/SKILL.md',
-            'tdd': '../code-review/SKILL.md',
-        }
-        reserved = {*ui.COMMANDS, *server.PAGE_COMMANDS}
+    def test_installed_skills_include_their_own_support_files(self):
         with TemporaryDirectory() as tmp, patch.dict(os.environ, {'FREEHAND_HOME': tmp}):
             home = Path(tmp)
             subprocess.run([ROOT / 'install.sh'], cwd=home, check=True)
-            for name, relative in routes.items():
-                with self.subTest(skill=name):
-                    entry = home / 'skills' / name / 'SKILL.md'
-                    expanded = usercommands.expand(home, f'/{name} work on this change', project=False, taken=reserved)
-                    self.assertIn(str(entry), expanded)
-                    self.assertNotIn('poteto-mode', expanded)
-                    self.assertIn(f']({relative})', entry.read_text())
-                    target = (entry.parent / relative).resolve(strict=True)
-                    self.assertEqual(target, (SKILLS / name / relative).resolve(strict=True))
+            paths = (
+                'no-comments/references/comment-sicko.md',
+                'development/playbooks/bug-fix.md',
+                'development/references/project-changes.md',
+                'development/assets/nodejs/oxlint.config.sample.ts',
+                'development/assets/markdown/rules/prose-format.ts',
+                'development/assets/markdown/rules/no-box-drawing.ts',
+                'poteto-mode/playbooks/bug-fix.md',
+                'diagnosing-bugs/scripts/hitl-loop.template.sh',
+                'wizard/template.sh',
+            )
+            for relative in paths:
+                with self.subTest(file=relative):
+                    path = home / 'skills' / relative
+                    self.assertEqual(path.resolve(strict=True), SKILLS / relative)
+            self.assertTrue(os.access(home / 'skills/show-me-your-work/scripts/log.sh', os.X_OK))
+            reserved = {*ui.COMMANDS, *server.PAGE_COMMANDS}
+            commands = usercommands.available(home, project=False, taken=reserved)
+            names = {c['name'] for c in commands if c['kind'] == 'skill'}
+            self.assertTrue({'no-comments', 'implement-spec', 'code-review'} <= names)
+            self.assertFalse({'delivery', 'arena', 'swarm', 'interrogate'} & names)
 
     def test_creator_ships_without_a_generated_skill(self):
         reserved = {*ui.COMMANDS, *server.PAGE_COMMANDS}

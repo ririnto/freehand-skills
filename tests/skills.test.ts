@@ -5,11 +5,9 @@ import { test } from "node:test";
 
 import MarkdownIt from "markdown-it";
 
-import manifest from "../skill-sources/manifest.ts";
-
 const markdown = new MarkdownIt();
 const root = path.resolve(import.meta.dirname, "../skills");
-const index = readFileSync(path.join(root, "poteto-mode/index.md"), "utf-8");
+const index = readFileSync(path.join(root, "../SKILLS.md"), "utf-8");
 const checkLinks = (dir: string): void => {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const file = path.join(dir, entry.name);
@@ -52,25 +50,7 @@ await test("every command is indexed and matches its skill metadata", () => {
       const source = readFileSync(path.join(root, name, "SKILL.md"), "utf-8");
       assert.match(name, /^[a-z0-9][a-z0-9_-]{0,39}$/u);
       assert.ok(source.startsWith(`---\nname: ${name}\ndescription: `), name);
-      if (name !== "poteto-mode") {
-        assert.ok(index.includes(`](../${name}/SKILL.md)`), name);
-      }
-    }
-  }
-});
-
-await test("every distributed skill has a pinned source or a local origin", () => {
-  const upstream = Object.keys(manifest.files);
-  const local = Object.keys(manifest.local);
-  const accountedFor = new Set([...upstream, ...local]);
-  assert.equal(accountedFor.size, upstream.length + local.length);
-  for (const file of accountedFor) {
-    assert.ok(existsSync(path.resolve(root, "..", file)), file);
-  }
-  for (const skill of readdirSync(root)) {
-    const file = `skills/${skill}/SKILL.md`;
-    if (existsSync(path.resolve(root, "..", file))) {
-      assert.ok(accountedFor.has(file), file);
+      assert.ok(index.includes(`](skills/${name}/SKILL.md)`), name);
     }
   }
 });

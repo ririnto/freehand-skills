@@ -1,7 +1,13 @@
-# Run within a defined scope
+# Autonomous run
 
-Write the end condition, permitted actions, resource limits and stop conditions. A request to continue does not expand access or grant approval to publish.
-Use [the evidence log](../../show-me-your-work/SKILL.md) for nontrivial changes. Work on ready items while a dependency runs.
-Use the host wait facility or a bounded event-based command for checks. Do not invent timers or promise future work without an available mechanism.
-After a repeated failure, change the experiment rather than rerunning the same input. Stop when the goal is verified, access is missing or the budget is exhausted.
-Use [handoff](../../handoff/SKILL.md) for a clean stop or restart.
+**You own the exit condition. Define done, then drive to it without stopping.**
+
+1. State the exit condition as a checkable predicate before the first iteration (tests green, repro fixed, all N PRs merged, pixel-diff zero).
+2. For an event to watch (CI, a merge, a ref advancing), use the matching command’s watch mode.
+3. Each iteration makes the smallest change the evidence justifies, verifies it against the predicate, commits if it advanced, discards changes that didn't help. Belt-and-suspenders that "might help" gets reverted, not left to ride.
+   Sequence the work via the **sequence-verifiable-units** principle skill, verifying each unit before the next instead of batching checks at the end.
+4. Mid-run discoveries that support the goal are yours. Address broken skills, related bugs, flaky verifiers, review noise, tooling failures, orphaned follow-ups, and fixable drift yourself via poteto-mode. Put out-of-band fixes in their own PR. Do not park reversible work for the human. Surface only irreversible actions, genuine product or preference calls no experiment can settle, or a real dead end. Keep the predicate as the main drive, and return to it after each side fix.
+5. Checkpoint every iteration via the **show-me-your-work** skill, a row for what changed and whether the predicate moved.
+6. Stop when the predicate is met. A plateau is not a stop, so keep going and pivot your approach to push past it. Surface a genuine dead end rather than spinning, and never relax the predicate to declare victory.
+
+**Reply:** the exit condition, iterations run, what landed, what was discarded, final predicate state.

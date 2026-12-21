@@ -23,42 +23,42 @@
       "filter": ["{skills,.agents/skills}/to-questionnaire/SKILL.md"],
       "combine": "merge",
       "config": {
-        "MD012": false,
-        "MD024": false,
-        "MD033": false,
-        "MD041": false
+        "no-multiple-blanks": false,
+        "no-duplicate-heading": false,
+        "no-inline-html": false,
+        "first-line-heading": false
       }
     },
     {
       "filter": ["{skills,.agents/skills}/to-tickets/SKILL.md"],
       "combine": "merge",
       "config": {
-        "MD025": false,
-        "MD033": false
+        "single-title": false,
+        "no-inline-html": false
       }
     },
     {
       "filter": ["{skills,.agents/skills}/unslop/SKILL.md"],
       "combine": "merge",
       "config": {
-        "MD029": false
+        "ol-prefix": false
       }
     },
     {
       "filter": ["{skills,.agents/skills}/to-spec/SKILL.md"],
       "combine": "merge",
       "config": {
-        "MD029": false,
-        "MD033": false,
-        "MD041": false
+        "ol-prefix": false,
+        "no-inline-html": false,
+        "first-line-heading": false
       }
     },
     {
       "filter": ["{skills,.agents/skills}/retro/SKILL.md"],
       "combine": "merge",
       "config": {
-        "MD029": false,
-        "MD041": false
+        "ol-prefix": false,
+        "first-line-heading": false
       }
     },
     {
@@ -69,22 +69,22 @@
       ],
       "combine": "merge",
       "config": {
-        "MD032": false
+        "blanks-around-lists": false
       }
     },
     {
       "filter": ["{skills,.agents/skills}/tdd/mocking.md"],
       "combine": "merge",
       "config": {
-        "MD032": false,
-        "MD036": false
+        "blanks-around-lists": false,
+        "no-emphasis-as-heading": false
       }
     },
     {
       "filter": ["{skills,.agents/skills}/diagnosing-bugs/SKILL.md"],
       "combine": "merge",
       "config": {
-        "MD033": false
+        "no-inline-html": false
       }
     },
     {
@@ -94,23 +94,23 @@
       ],
       "combine": "merge",
       "config": {
-        "MD040": false
+        "fenced-code-language": false
       }
     },
     {
       "filter": ["{skills,.agents/skills}/grilling/SKILL.md"],
       "combine": "merge",
       "config": {
-        "MD040": false,
-        "MD041": false
+        "fenced-code-language": false,
+        "first-line-heading": false
       }
     },
     {
       "filter": ["{skills,.agents/skills}/codebase-design/SKILL.md"],
       "combine": "merge",
       "config": {
-        "MD040": false,
-        "MD049": false
+        "fenced-code-language": false,
+        "emphasis-style": false
       }
     },
     {
@@ -139,15 +139,15 @@
       ],
       "combine": "merge",
       "config": {
-        "MD041": false
+        "first-line-heading": false
       }
     },
     {
       "filter": ["{skills,.agents/skills}/code-review/SKILL.md"],
       "combine": "merge",
       "config": {
-        "MD041": false,
-        "MD049": false
+        "first-line-heading": false,
+        "emphasis-style": false
       }
     },
     {
@@ -158,14 +158,14 @@
       ],
       "combine": "merge",
       "config": {
-        "MD049": false
+        "emphasis-style": false
       }
     },
     {
       "filter": ["{skills,.agents/skills}/typescript-best-practices/SKILL.md"],
       "combine": "merge",
       "config": {
-        "MD060": false
+        "table-column-style": false
       }
     }
   ]

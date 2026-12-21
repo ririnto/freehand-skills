@@ -9,8 +9,6 @@ metadata:
     url: "https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md"
 ---
 
-Read the [formal and runtime evidence guide](../development/references/runtime-formal-evidence.md) when the change touches a verified behavior.
-
 Use this template for writing the PR body:
 
 ```markdown

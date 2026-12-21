@@ -32,25 +32,7 @@ Pick the tool that answers the question at the lowest cost: a model checker, a p
 
 Write a project-local skill with frontmatter that names the area and says when to use it. Without frontmatter, the skill never registers. From the skill alone, the next agent must be able to tell whether a change touches the verified code, run the check, tell a real bug from a modeling error, and update the verification when a change is intended. Put the coverage record and the sync commit in the skill, and tell the next agent to move the sync commit forward only after it confirms that the verification describes the code at the new commit. Use this repo's real commands, paths, and nouns, and leave no placeholders.
 
-If the check is a TLA+ model, tell the next agent to read every result with FreeHand's [`/statechart`](../statechart/SKILL.md) skill. It shows each invariant violation the checker finds as its shortest path in plain words. When the check passes, `/statechart` draws a chart of how the system moves between states. Refer to `/statechart` by name. Its commands, options, and file paths change between releases and machines, so copy none of them into the generated skill or its scripts.
-
-Write the generated skill as `.agents/skills/formal-verification/SKILL.md` in the target project.
-Extend an existing equivalent skill rather than creating a second one.
-Do not copy this creator into the target project.
-
-For Lean and TLA+, pin the CLI as a development dependency in the target project's verification setup.
-Use its workspace catalog when present.
-
-- Lean: install `@lean-plugin/cli` and run `lean-verify --project "$PWD/path/to/lake-project"` from the target repository.
-  Use the intended absolute Lake root and inspect the reported project and status.
-  An unavailable macOS or Linux sandbox is not a passing proof.
-- TLA+: install `@tlaplus-plugin/cli` and run `tlaplus check path/to/Model.tla --config path/to/Model.cfg`.
-  Preserve TLC's exit status and original counterexample.
-  Do not render a previous passing graph after a failure.
-
-The [bundled gate](references/gate/README.md) illustrates both tools.
-Resolve this `SKILL.md` symlink to its canonical file in the bundle checkout before reading the example.
-The example is not evidence about the target.
+If the check is a TLA+ model, tell the next agent to read every result with the pstack [`/statechart`](../statechart/SKILL.md) skill. It shows each invariant violation the checker finds as its shortest path in plain words. When the check passes, `/statechart` draws a chart of how the system moves between states. Refer to `/statechart` by name. Its commands, options, and file paths change between releases and machines, so copy none of them into the generated skill or its scripts.
 
 ## Prove it before you hand off
 
@@ -58,4 +40,4 @@ Follow the generated skill once, as the next agent would, on a scratch change th
 
 ## Hand off
 
-Tell the user what you verified, which tool you used and why, the bounds, what the check found in plain words, how to run it, and what it does not cover. Suggest a second target only if you found a close one. Point the user at [`/maintain-formal-verification-skill`](../maintain-formal-verification-skill/SKILL.md) for bringing the verification back in line after changes that did not recheck it.
+Tell the user what you verified, which tool you used and why, the bounds, what the check found in plain words, how to run it, and what it does not cover. Suggest a second target only if you found a close one. Point the user at `/maintain-formal-verification-skill` for bringing the verification back in line after changes that did not recheck it.

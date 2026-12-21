@@ -1,92 +1,137 @@
 # FreeHand skills
 
-Use [poteto-mode](skills/poteto-mode/SKILL.md) for an end-to-end task or choose a command from the [task and principle index](skills/poteto-mode/index.md).
-The installer exposes each distributed command to the person. FreeHand advertises `poteto-mode` and skills whose upstream metadata permits automatic invocation.
+Browse the [skill index](SKILLS.md) for the available FreeHand slash commands.
 
 ## Install
 
-Use macOS or Linux, Node.js 24 and pnpm 12.30.1. The checkout pins Node 24.24.0 and TypeScript 7.1.2.
+Use macOS or Linux with Node.js 24 and pnpm 12.30.1.
 
-```sh
-git clone https://github.com/ririnto/freehand-skills.git
-cd freehand-skills
-pnpm install --frozen-lockfile
-./install.sh
-cd ..
-freehand skills
-```
+1. Clone the repository and install its dependencies.
 
-Keep the clone in place.
-The installer creates and enters `$FREEHAND_HOME/skills` or `~/.freehand/skills`, then links the distributed skills using absolute paths.
-It replaces same-name symbolic links and refuses to overwrite ordinary files or directories before changing any link.
-For a trusted project only, run `./install.sh /path/to/project/.agents/skills` instead. Do not commit those machine-specific links.
-The checkout itself uses `.agents/skills` as a relative link to `skills/`.
-Only the creator ships here.
-Its output, `formal-verification`, belongs in the target repository.
+   ```sh
+   git clone https://github.com/ririnto/freehand-skills.git
+   cd freehand-skills
+   pnpm install --frozen-lockfile
+   ```
 
-Update with `git pull --ff-only`, repeat the frozen install and rerun the installer.
-When no destination is supplied, the installer removes dangling symbolic links in the FreeHand user skills directory.
-To uninstall, remove only the links to this clone. Never remove a project's own verification skill.
+2. Choose the installation scope.
+
+   | Scope | Command | Destination |
+   | --- | --- | --- |
+   | Current user | `./install.sh` | `$FREEHAND_HOME/skills` or `~/.freehand/skills` |
+   | Trusted project | `./install.sh /path/to/project/.agents/skills` | The directory you supply |
+
+3. Run `freehand skills` outside this checkout to check the installation.
+
+> [!IMPORTANT]
+>
+> Keep the clone in place because the installer creates absolute symbolic links.
+> Do not commit those links to another repository.
+
+The installer replaces same-name links but stops before changing any links if a regular file or directory is in the way.
+Only the default installation removes dangling links in the destination.
+This checkout uses a relative `.agents/skills` link to `skills/`.
+
+### Update or uninstall
+
+To update the installation:
+
+1. Run `git pull --ff-only` in this checkout.
+2. Run `pnpm install --frozen-lockfile`.
+3. Rerun the installer with the same destination.
+
+To uninstall, remove only the links to this clone.
+Keep the project's own `formal-verification` skill in either case.
 
 ## Choose a workflow
 
-```text
-/poteto-mode Fix a regression in retry handling and verify the CLI.
-/diagnosing-bugs Isolate the intermittent failure without editing the code.
-/code-review Compare this change with main and the approved spec.
-/create-formal-verification-skill Check whether a retry can publish twice.
-/maintain-formal-verification-skill Recheck the model after the queue refactor.
-```
+| Command | Example request |
+| --- | --- |
+| `/poteto-mode` | Fix a regression in retry handling and verify the CLI. |
+| `/diagnosing-bugs` | Isolate the intermittent failure without editing the code. |
+| `/code-review` | Compare this change with main and the approved spec. |
+| `/create-formal-verification-skill` | Check whether a retry can publish twice. |
+| `/maintain-formal-verification-skill` | Recheck the model after the queue refactor. |
 
-A slash command tells FreeHand to read the named file first and passes through the remaining request.
-`disable-model-invocation: true` keeps those descriptions out of automatic context, not out of `freehand skills` or the slash menu.
-This is not a file access restriction. The router reads only relevant links relative to its installed location. The user need not request every supporting reference.
-Project skills can shadow user skills. User commands and reserved commands can take precedence over a skill.
+`disable-model-invocation: true` keeps a description out of automatic context without hiding the slash command.
+This includes `/poteto-mode`.
+Project skills can shadow user skills, and user commands or reserved commands can take precedence over a skill.
 
-## Verification
+## Update the distribution
 
-[The creator](skills/create-formal-verification-skill/SKILL.md) guides the agent to build a project-local check from the target's actual contracts.
-The [bundled gate](skills/create-formal-verification-skill/references/gate/README.md) is a worked example, not a proof of the user's application.
-TLC checks transitions, Mermaid validates syntax, Pele renders SVG and Lean checks a separate theorem.
-The example is not registered as a skill.
-Lean needs `sandbox-exec` on macOS or Bubblewrap on Linux. Allow first-run runtime downloads and unset `LEAN_PLUGIN_PROJECT` when verifying the example.
+### Sources
 
-```sh
-pnpm check
-pnpm --dir skills/create-formal-verification-skill generate
-```
+Keep the local clones under a common directory such as `$HOME/Projects/github.com`.
+The [manifest](skill-sources/manifest.ts) selects the directories below and records exceptions.
 
-The first command checks command metadata, local links, Markdown, Ultracite, types, both formal checks and diagram drift.
-Run the second only for intentional chart updates. Review the generated files and check again.
-To test the real slash menu, installation and context, run `python -m unittest discover -s tests` in a Python environment containing [FreeHand](https://github.com/microsoft/FreeHand).
+| Clone | Source directories | Contents |
+| --- | --- | --- |
+| [cursor/plugins](https://github.com/cursor/plugins/tree/HEAD/pstack) | `pstack/skills` | Playbooks, principles and verification tools |
+| [mattpocock/skills](https://github.com/mattpocock/skills) | `skills/engineering` | Software development |
+| | `skills/productivity` | Planning and communication |
+| [ririnto/workgraph](https://github.com/ririnto/workgraph) | `skills` | Development and memory maintenance |
+| [ririnto/clear-writing](https://github.com/ririnto/clear-writing) | `skills` | Writing guidance and examples |
 
-## Regenerate distributed skills
+### Regenerate
 
-[The source manifest](skill-sources/manifest.ts) pins a revision and original path for each generated file.
-It distinguishes sourced material from the bundled examples and other local support files.
-The checked-in patches adapt command routing, host-specific behavior and references to files outside the bundle.
-Original descriptions are preserved except for the automatic FreeHand router.
-Markdown style exceptions are scoped to specific imported files so upstream templates and formatting do not require prose patches.
-The generator reads Git blobs at the pinned revisions, not the current checkout contents.
-It applies all patches in a temporary directory before writing anything to this repository.
+1. Refresh each clone's remote default branch without switching its checked-out branch.
 
-Place local clones below one directory as `cursor/plugins`, `mattpocock/skills`, `ririnto/workgraph` and `ririnto/clear-writing`.
-The clones must contain the [pinned revisions](skill-sources/manifest.ts).
-This command does not fetch or run any upstream code.
+   ```sh
+   root="$HOME/Projects/github.com"
+   for repo in cursor/plugins mattpocock/skills ririnto/workgraph ririnto/clear-writing; do
+     git -C "$root/$repo" fetch origin
+     git -C "$root/$repo" remote set-head origin --auto
+   done
+   ```
 
-```sh
-node sync-skills.ts --check /absolute/path/to/upstream-clones
-node sync-skills.ts /absolute/path/to/upstream-clones
-```
+2. Run `node sync-skills.ts --check "$root"` to compare the distribution with the fetched `origin/HEAD` of each clone.
+3. Review any upstream deletions before removing retired files from `skills/`.
+4. Run `node sync-skills.ts "$root"` and review the diff, including untracked files.
+5. Update [the index](SKILLS.md) for new or retired commands.
+6. Rerun `--check` and the checks below.
 
-Use the first command to detect drift without writing files.
-When porting an upstream change, update the pin and the affected patches, regenerate, then review the generated diff and run `pnpm check`.
+The generator reads Git objects, not working files or a pinned revision.
+It does not fetch or run upstream code.
+It stages the selected files and applies patches in a temporary directory before writing the distribution.
 
-## Sources and adaptations
+### Distribution differences
 
-- [pstack](https://github.com/cursor/plugins/tree/main/pstack): decision principles, playbooks, review, verification and measurement. Three long principle names are shortened to fit FreeHand's 40-character limit.
-- [Workgraph](https://github.com/ririnto/workgraph): work ownership, language references, delivery and memory boundaries.
-- [Matt Pocock's skills](https://github.com/mattpocock/skills): planning, domain modeling, test design, debugging, review and teaching.
-- [Clear Writing](https://github.com/ririnto/clear-writing): reader-focused writing and formatting examples.
+Keep the original instructions and supporting files together unless FreeHand needs an adaptation.
 
-Overlapping workflows share a single command. Host-specific setup, external bots, experimental publishing pipelines and unrelated course tooling are not bundled. See `licenses/` for notices.
+| Situation | Distribution choice |
+| --- | --- |
+| A step delegates work | Remove the delegation and keep the work itself. |
+| `no-comments` needs Comment Sicko | Include the [original instructions](skills/no-comments/references/comment-sicko.md) as a reference. |
+| A principle name exceeds FreeHand's 40-character limit | Shorten the command name. |
+| Two sources supply `tdd` | Use Matt Pocock's version. |
+| Two sources supply `teach` | Use pstack's version. |
+
+The following are not bundled:
+
+- Multi-agent skills
+  - `arena`
+  - `interrogate`
+  - `swarm`
+- Host-specific setup and external bots
+- Standalone toolchains such as the statechart renderer
+
+See [the root license file](LICENSE) for the distribution notices.
+
+## Verify changes
+
+| Command | What it checks |
+| --- | --- |
+| `pnpm check` | Run all `check:*` tasks below. |
+| `pnpm check:skills` | Skill metadata, links and source sync behavior |
+| `pnpm check:docs` | Markdown formatting |
+| `pnpm check:lint` | Source formatting and lint rules |
+| `pnpm check:types` | TypeScript types |
+| `pnpm check:formal` | Publication gate example |
+| `node sync-skills.ts --check "$root"` | File contents and executable bits against the four fetched default branches |
+| `python -m unittest discover -s tests` | Installation, slash commands and context in a Python environment containing [FreeHand](https://github.com/microsoft/FreeHand) |
+| `pnpm --dir examples/publication-gate generate` | Regenerate the chart only when you intentionally change the model. |
+
+The [publication gate](examples/publication-gate/references/gate/README.md) demonstrates a verification workflow outside the installed skills.
+It does not prove properties of the target application.
+Lean requires `sandbox-exec` on macOS or Bubblewrap on Linux.
+Allow first-run runtime downloads and unset `LEAN_PLUGIN_PROJECT` for this check.

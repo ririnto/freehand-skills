@@ -1,5 +1,9 @@
 import { execFileSync } from "node:child_process";
 import {
+  accessSync,
+  chmodSync,
+  constants,
+  existsSync,
   lstatSync,
   mkdirSync,
   mkdtempSync,
@@ -10,7 +14,8 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import manifest from "./skill-sources/manifest.ts";
+import sources from "./skill-sources/manifest.ts";
+import type { Source } from "./skill-sources/manifest.ts";
 
 const check = process.argv.includes("--check");
 const root = process.argv.slice(2).find((arg) => arg !== "--check");
@@ -18,94 +23,145 @@ if (root === undefined || process.argv.length !== (check ? 4 : 3)) {
   throw new Error("Usage: node sync-skills.ts [--check] <upstream-root>");
 }
 
-const sources = new Map(Object.entries(manifest.sources));
-
-const upstream = (name: string, file: string): Buffer => {
-  const source = sources.get(name);
-  if (source === undefined) {
-    throw new Error(`Unknown source: ${name}`);
-  }
-  return execFileSync("git", [
-    "-C",
-    path.resolve(root, source.repository),
-    "show",
-    `${source.revision}:${file}`
-  ]);
-};
-
 const hasInvocationOverride = (content: Buffer): boolean =>
   /^disable-model-invocation:/mu.test(
     content.toString("utf-8").split(/^---\r?$/mu, 3)[1] ?? ""
   );
-const withoutInvocationOverride = new Set<string>();
 
 const workspace = mkdtempSync(path.join(tmpdir(), "freehand-sync-"));
-try {
-  for (const [name, file] of Object.entries(manifest.files)) {
-    const content = upstream(file.source, file.path);
-    if (name.endsWith("/SKILL.md") && !hasInvocationOverride(content)) {
-      withoutInvocationOverride.add(name);
-    }
-    mkdirSync(path.dirname(path.join(workspace, name)), { recursive: true });
-    writeFileSync(path.join(workspace, name), content);
+const files = new Map<
+  string,
+  { readonly executable: boolean; readonly original: Buffer }
+>();
+
+const destination = (source: Source, file: string): string | null => {
+  const input = source.roots.find((dir) => file.startsWith(`${dir}/`));
+  const relative =
+    input === undefined ? source.extra?.[file] : file.slice(input.length + 1);
+  if (
+    relative === undefined ||
+    !relative.includes("/") ||
+    relative.includes("/agents/") ||
+    path.basename(relative) === ".node-version" ||
+    source.exclude.some(
+      (skip) => relative.startsWith(`${skip}/`) || relative === skip
+    )
+  ) {
+    return null;
   }
-  for (const { references } of Object.values(manifest.local)) {
-    for (const reference of references) {
-      const [source, file] = reference.split(":", 2);
-      if (source === undefined || file === undefined) {
-        throw new Error(`Invalid source reference: ${reference}`);
+  const [skill, ...rest] = relative.split("/");
+  return path.join("skills", source.aliases?.[skill] ?? skill, ...rest);
+};
+
+const importSource = (source: Source, cwd: string): void => {
+  const tree = execFileSync(
+    "git",
+    [
+      "ls-tree",
+      "-rz",
+      "--format=%(objectmode) %(objectname) %(path)",
+      "refs/remotes/origin/HEAD",
+      "--",
+      ...source.roots,
+      ...Object.keys(source.extra ?? {})
+    ],
+    { cwd, encoding: "utf-8" }
+  );
+  for (const entry of tree.split("\0").filter(Boolean)) {
+    const [mode, id, ...parts] = entry.split(" ");
+    const file = parts.join(" ");
+    const name = destination(source, file);
+    if (name !== null) {
+      if (mode !== "100644" && mode !== "100755") {
+        throw new Error(`Expected a regular file: ${file}`);
       }
-      upstream(source, file);
+      if (files.has(name)) {
+        throw new Error(`Duplicate destination: ${name}`);
+      }
+      const original = execFileSync("git", ["cat-file", "blob", id], { cwd });
+      files.set(name, { original, executable: mode === "100755" });
+      mkdirSync(path.dirname(path.join(workspace, name)), { recursive: true });
+      writeFileSync(path.join(workspace, name), original);
     }
   }
-  for (const name of sources.keys()) {
-    const patch = readFileSync(
-      new URL(`skill-sources/${name}.patch`, import.meta.url)
-    );
-    if (patch.length > 0) {
+};
+
+const isExecutable = (file: string): boolean => {
+  try {
+    accessSync(file, constants.X_OK);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+try {
+  for (const source of Object.values(sources)) {
+    importSource(source, path.resolve(root, source.repository));
+    if (source.patch !== undefined) {
+      const patch = readFileSync(
+        new URL(`skill-sources/${source.patch}`, import.meta.url)
+      );
       execFileSync("git", ["apply", "--whitespace=nowarn", "-"], {
         cwd: workspace,
         input: patch
       });
     }
   }
-
-  const outputs = Object.keys(manifest.files).map((name) => {
+  const outputs = [...files].map(([name, { original, executable }]) => {
     const file = path.join(workspace, name);
     if (!lstatSync(file).isFile()) {
       throw new Error(`Expected a regular generated file: ${name}`);
     }
     const expected = readFileSync(file);
     if (
-      withoutInvocationOverride.has(name) &&
+      name.endsWith("/SKILL.md") &&
+      !hasInvocationOverride(original) &&
       hasInvocationOverride(expected)
     ) {
       throw new Error(
         `Invocation override not present in upstream skill: ${name}`
       );
     }
-    return { expected, name };
+    return { expected, executable, name };
   });
+  const retired = execFileSync("git", ["ls-files", "-z", "--", "skills"], {
+    cwd: import.meta.dirname,
+    encoding: "utf-8"
+  })
+    .split("\0")
+    .filter(
+      (file) =>
+        file !== "" &&
+        !files.has(file) &&
+        existsSync(path.join(import.meta.dirname, file))
+    );
+  if (retired.length > 0) {
+    throw new Error(
+      `Review and remove retired files before syncing:\n${retired.join("\n")}`
+    );
+  }
   const stale: string[] = [];
-  for (const { expected, name } of outputs) {
-    const target = new URL(name, import.meta.url);
+  for (const { expected, executable, name } of outputs) {
+    const target = path.join(import.meta.dirname, name);
     if (check) {
-      if (!expected.equals(readFileSync(target))) {
+      if (
+        !existsSync(target) ||
+        !expected.equals(readFileSync(target)) ||
+        isExecutable(target) !== executable
+      ) {
         stale.push(name);
       }
     } else {
-      mkdirSync(path.dirname(path.join(import.meta.dirname, name)), {
-        recursive: true
-      });
+      mkdirSync(path.dirname(target), { recursive: true });
       writeFileSync(target, expected);
+      chmodSync(target, executable ? 0o755 : 0o644);
     }
   }
   if (stale.length > 0) {
     throw new Error(`Stale generated files:\n${stale.join("\n")}`);
   }
-  console.log(
-    `${check ? "Verified" : "Generated"} ${Object.keys(manifest.files).length} files. ${Object.keys(manifest.local).length} local files were left as-is.`
-  );
+  console.log(`${check ? "Verified" : "Generated"} ${outputs.length} files.`);
 } finally {
   rmSync(workspace, { force: true, recursive: true });
 }
