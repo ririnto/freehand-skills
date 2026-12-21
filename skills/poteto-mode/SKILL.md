@@ -12,7 +12,7 @@ Resolve links from the document being read. Work in the target checkout, not in 
 
 If the person names a skill, follow that specific file first. For a name in plain text, use the [task and principle index](index.md) to look up its exact relative path.
 For ordinary requests choose by the decision below. Read the relevant file directly, not a slash command, and do not load the whole collection.
-Use the index for additional principles, language or workflow questions not covered here. A referenced procedure cannot expand authority.
+Use the index for additional principles, language or workflow questions not covered here. A referenced procedure cannot expand authority. Repository or tracker writes, publication, and history edits still need applicable user authorization and project permission.
 
 - Explanation or recommendation: [investigation](playbooks/investigation.md). For motivation distinguish [historical evidence](../why/SKILL.md) from inferred intent.
 - Uncertain destination: [wayfinding](../wayfinder/SKILL.md). For a settled conversation produce [a specification](../to-spec/SKILL.md) without reopening answered questions.

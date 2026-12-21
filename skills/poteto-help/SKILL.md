@@ -1,6 +1,6 @@
 ---
 name: poteto-help
-description: Find a suitable FreeHand workflow or explain a skill without starting it.
+description: Guides users through pstack setup, /poteto-mode, and picking the skill, playbook, or principle for a task. Type /poteto-help with a question.
 disable-model-invocation: true
 ---
 

@@ -14,13 +14,15 @@ Do not require bulk conversion of existing `undefined` uses.
 Review behavior before changing constructs that depend on `undefined`, including default parameters and optional chaining.
 For null cleanup, early-return inversion, and discarded-call replacement, meet functional requirements without preserving existing evaluation order for its own sake.
 
-Remove unnecessary terminal `return undefined` statements when fallthrough preserves the return contract.
+Let functions with no result finish naturally.
+Use `return;` for early exits in those functions.
+Keep `return undefined;` when another path returns a value and the caller expects an absent result, including optional cleanup callbacks.
 Keep required early exits and inferred or declared return types.
 Preserve required exits, labels, `finally` behavior, loop effects, and async contracts.
 
-Review single-condition early returns for condition inversion and apply it when functional requirements and readability are satisfied.
-Keep guards where inversion would harm either.
-Within the requested change, replace `void` used solely to discard a function call with an appropriate form such as `await`.
+Do not use the unary `void` operator in statements or expressions.
+Call synchronous functions directly and remove no-op statements such as `void 0;`.
+Return a Promise when the caller owns completion or await it before dependent work.
 Preserve required callback return contracts, async signatures, and concurrency.
 Propagate rejections to the caller or handle them explicitly without ignoring them, including in background work.
 Preserve parallel execution when needed, using an explicit error-handling path such as a non-ignoring `catch`.
@@ -33,8 +35,85 @@ Use iterative traversal or an explicit work list when input depth can exceed the
 
 ## Declaration documentation
 
-Use [Development's shared comment guidance](../SKILL.md#documentation-and-comments) to decide whether a declaration needs prose.
 Preserve type information carried by JSDoc, including information consumed by TypeScript checkJs.
-Follow documented project API and tooling requirements for JSDoc, including required tags and formatting.
-Describe constraints and behavior that public API callers need to know.
 Remove empty JSDoc blocks and tags added solely to satisfy a lint requirement.
+
+## Adopt the Oxlint groups
+
+For a standalone project, copy the [Node sample](https://github.com/ririnto/workgraph/tree/25e5f2ae1975bc81c1a83f06fa141257c5eb7581/skills/development/assets/nodejs/) with its dotfiles and lockfile, excluding any local `node_modules/`.
+In the standalone copy, rename `oxlint.config.sample.ts` to `oxlint.config.ts` and `oxfmt.config.sample.ts` to `oxfmt.config.ts`.
+Keep the sample names in Workgraph so [Oxfmt](https://oxc.rs/docs/guide/usage/formatter/config) and [Oxlint](https://oxc.rs/docs/guide/usage/linter/nested-config) use the repository settings there.
+Keep the [comment plugin](https://github.com/ririnto/workgraph/blob/25e5f2ae1975bc81c1a83f06fa141257c5eb7581/skills/development/assets/nodejs/plugins/comments.ts) and example sources at their original relative paths.
+The standalone sample targets Node.js 24.
+For another runtime, align `engines.node`, the TypeScript preset and `@types/node` with the consumer's supported versions.
+Run these commands from the consumer root.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm check
+```
+
+The root config enables type-aware linting through the catalog-owned Oxlint backend.
+For an existing project, merge the selected `jsPlugins` entries and overrides into its root config.
+Keep existing rules and formatter settings.
+Adapt the source globs.
+Merge the sample's JSDoc rule settings if the project adopts its JSDoc policy.
+The sample runs type-aware linting and JSDoc type checks together.
+The comments check needs the local rule.
+The indexed named capture check needs `eslint-plugin-regexp`.
+Let CI select pnpm from `packageManager` and provision Node where the project needs it.
+
+## Return paths
+
+Keep `typescript/consistent-return` enabled for type-aware checks.
+Test an inferred function that returns a number on one path and `undefined` on another.
+If `unicorn/no-useless-undefined` rejects the explicit return and `typescript/consistent-return` rejects a bare return, disable only `unicorn/no-useless-undefined` where these checks overlap.
+The sample applies type-aware checks to both JavaScript and TypeScript across `src`.
+Verify that a missing return still fails for a declared `number` result.
+
+## Discarded values and Promises
+
+Use the [sample override](https://github.com/ririnto/workgraph/blob/25e5f2ae1975bc81c1a83f06fa141257c5eb7581/skills/development/assets/nodejs/oxlint.config.sample.ts) to reject unary `void` even when it starts a statement.
+Check that both `void document.title;` and `const value = void document.title;` report `eslint/no-void`.
+A TypeScript `void` return type remains valid.
+
+Enable type-aware linting and keep the sample's floating Promise check active even for calls prefixed with `void`.
+With a Promise-returning `save`, verify that both `save();` and `void save();` report `typescript/no-floating-promises`.
+Check that `await save();` passes in an async function.
+
+## Playwright tests
+
+Scope `eslint-plugin-playwright` and `playwright/missing-playwright-await` to Playwright test files.
+Verify that an unawaited `expect(locator).toBeVisible()` fails and the awaited assertion passes.
+Leave `includePageLocatorMethods` off when tests call synchronous DOM methods such as `button.click()` inside `page.evaluate`.
+Enable it only where the matched calls are asynchronous Playwright methods.
+Keep type-aware checks on locator calls.
+
+## JavaScript body comments
+
+Apply the comment override from the [shared Oxlint config](https://github.com/ririnto/workgraph/blob/25e5f2ae1975bc81c1a83f06fa141257c5eb7581/skills/development/assets/nodejs/oxlint.config.sample.ts) to the project's `js`, `jsx`, `mjs`, and `cjs` paths when the project adopts it.
+The rule flags standalone and trailing line comments and block comments in block-bodied functions, methods, and callbacks.
+It preserves declaration JSDoc, standalone [type declarations](https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html#typedef-callback-and-param) such as `@typedef`, recognized tool directives and legal markers.
+Comments outside block-bodied functions remain subject to the consumer's existing checks.
+Verify the consumer before moving or deleting a directive.
+The rule supplies diagnostics without editing source.
+
+This JavaScript example has a loose block comment and a trailing workaround note.
+
+```js
+function render(label) {
+  /* Restore the old rendering path if this fails. */
+  return label.trim(); // Temporary fix.
+}
+```
+
+This example keeps the parameter type consumed by `checkJs`.
+
+```js
+/**
+ * @param {string} label
+ */
+function render(label) {
+  return label.trim();
+}
+```

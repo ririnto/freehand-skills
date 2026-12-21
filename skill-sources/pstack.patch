@@ -1,10 +1,6 @@
 --- a/skills/arena/SKILL.md
 +++ b/skills/arena/SKILL.md
-@@ -1,48 +1,20 @@
- ---
- name: arena
--description: "Spawn N parallel candidates at the same task, pick a base, graft the strongest parts of the losers into it. Use for /arena, 'arena this', 'throw it in the arena', or when one attempt at a non-trivial artifact would lock in the wrong shape."
-+description: Compare competing implementations against a fixed set of checks.
+@@ -4,45 +4,17 @@
  disable-model-invocation: true
  ---
  
@@ -62,11 +58,7 @@
 +4. Rerun the identical comparison after integration. Explain the rejected tradeoff and any unresolved uncertainty. Keep prototypes out of the production diff.
 --- a/skills/automate-me/SKILL.md
 +++ b/skills/automate-me/SKILL.md
-@@ -1,104 +1,11 @@
- ---
- name: automate-me
--description: "Use for \"automate me\", \"create/update/refresh my -mode skill\", \"turn/capture my preferences or working style into a skill\", or wanting agents to follow how the user works. Drafts or revises a personal -mode skill via create-skill + unslop, optionally pulling fresh evidence from recent transcripts."
-+description: Capture recurring work conventions as a tested, reusable skill.
+@@ -4,101 +4,8 @@
  disable-model-invocation: true
  ---
  
@@ -172,47 +164,15 @@
 +Choose a recurring workflow with representative successful and failed examples. Ask for the outcome, authority boundaries, decisions that require judgment and what counts as finished. Do not infer permanent preferences from a single task.
 +Map the workflow to existing commands and [agent instructions](../writing-for-agents/SKILL.md). Keep the entry brief, store conditional references beside it and automate deterministic checks. Prefer extending an existing skill over a competing route.
 +Verify discovery and run one normal case, one ambiguous case and a non-trigger. Demonstrate the difference from the old procedure and keep the work a draft until it runs in the intended environment.
---- a/skills/blast-radius/SKILL.md
-+++ b/skills/blast-radius/SKILL.md
-@@ -1,6 +1,6 @@
- ---
- name: blast-radius
--description: "Find what a change could break somewhere else before it ships, beyond the diff, and prove the one fact it's safe because of by running real code instead of writing it up. Use for 'blast radius of X', 'what could this break', or reviewing a small diff you don't trust."
-+description: Trace effects outside the changed files before shipping.
- disable-model-invocation: true
- ---
- 
-@@ -35,7 +35,7 @@
- 3. Look where grep stops. Read the source of the library you call, and check its pinned version and any local patch. Work out when things run: microtasks, unmount and teardown, Solid versus React. Follow what a symbol search misses: the JSON an API returns, a DB column, a wire format, another language reading the same bytes, a feature flag, code three hops downstream.
- 4. Be honest about each risk. Give it a real chance of happening and a real cost if it does. Keep the risks you confirmed. List the ones you checked and cleared separately. Cite a real `file:line`, a search that finds nothing is still an answer, and never make up a caller or an API.
- 5. Prove the one fact. Write a script or test that runs the real code, run it, and paste what happened.
--6. For a big or wide change, run it as an `arena`. Ask more than one model the same question and merge the answers. Different models catch different real bugs.
-+6. For a wide change use [arena](../arena/SKILL.md) to compare independent impact maps, then reproduce each surviving concern.
- 
- ## What to hand back
- 
---- a/skills/bro/SKILL.md
-+++ b/skills/bro/SKILL.md
-@@ -1,7 +1,9 @@
- ---
- name: bro
--description: Restate the last message in plain human language, with no jargon.
-+description: Restate the last answer plainly and briefly.
- disable-model-invocation: true
- ---
- 
-+# Bro
-+
- Restate your last message. Stop using jargon and speak coherently. State it more simply and concisely, like one human talking to another.
 --- a/skills/create-formal-verification-skill/SKILL.md
 +++ b/skills/create-formal-verification-skill/SKILL.md
-@@ -32,7 +32,25 @@
+@@ -32,12 +32,30 @@
  
  Write a project-local skill with frontmatter that names the area and says when to use it. Without frontmatter, the skill never registers. From the skill alone, the next agent must be able to tell whether a change touches the verified code, run the check, tell a real bug from a modeling error, and update the verification when a change is intended. Put the coverage record and the sync commit in the skill, and tell the next agent to move the sync commit forward only after it confirms that the verification describes the code at the new commit. Use this repo's real commands, paths, and nouns, and leave no placeholders.
  
 -If the check is a TLA+ model, tell the next agent to read every result with the pstack [`/statechart`](../statechart/SKILL.md) skill. It shows each invariant violation the checker finds as its shortest path in plain words. When the check passes, `/statechart` draws a chart of how the system moves between states. Refer to `/statechart` by name. Its commands, options, and file paths change between releases and machines, so copy none of them into the generated skill or its scripts.
 +If the check is a TLA+ model, tell the next agent to read every result with FreeHand's [`/statechart`](../statechart/SKILL.md) skill. It shows each invariant violation the checker finds as its shortest path in plain words. When the check passes, `/statechart` draws a chart of how the system moves between states. Refer to `/statechart` by name. Its commands, options, and file paths change between releases and machines, so copy none of them into the generated skill or its scripts.
-+
+ 
 +Write the generated skill as `.agents/skills/formal-verification/SKILL.md` in the target project.
 +Extend an existing equivalent skill rather than creating a second one.
 +Do not copy this creator into the target project.
@@ -230,10 +190,10 @@
 +The [bundled gate](references/gate/README.md) illustrates both tools.
 +Resolve this `SKILL.md` symlink to its canonical file in the bundle checkout before reading the example.
 +The example is not evidence about the target.
- 
++
  ## Prove it before you hand off
  
-@@ -40,4 +58,4 @@
+ Follow the generated skill once, as the next agent would, on a scratch change that breaks the property in the real code. It must catch the break. Then drop the scratch change and confirm that the check is back where it started: passing, or failing only on the findings you will report. A verify skill that was never run is a draft. If the skill misses the break or a step does not run, fix the skill or the verification, not the scratch change.
  
  ## Hand off
  
@@ -241,13 +201,7 @@
 +Tell the user what you verified, which tool you used and why, the bounds, what the check found in plain words, how to run it, and what it does not cover. Suggest a second target only if you found a close one. Point the user at [`/maintain-formal-verification-skill`](../maintain-formal-verification-skill/SKILL.md) for bringing the verification back in line after changes that did not recheck it.
 --- a/skills/create-verification-skill/SKILL.md
 +++ b/skills/create-verification-skill/SKILL.md
-@@ -1,12 +1,12 @@
- ---
- name: create-verification-skill
--description: "Generate a project-local verification skill that drives your app the way a user does — any language, framework, or platform. Use for /create-verification-skill, \"make a control skill for this repo\", or when a project has no scripted way to prove UI/CLI/service behavior."
-+description: Build a project-local driver and evidence map for a real application.
- disable-model-invocation: true
- ---
+@@ -6,7 +6,7 @@
  
  # Create a verification skill
  
@@ -256,258 +210,37 @@
  
  ## 1. Interview the repo, not the user
  
-@@ -14,7 +14,7 @@
- 
- - **Surface:** what does a user actually touch? A web UI, a CLI/TUI, a desktop app, an API, a mobile app, a library? A repo can have several; pick the primary one and note the rest.
- - **Run:** how does the app start locally? Prefer the repo's own documented dev command (package scripts, Makefile, README quickstart). Note ports, env vars, seed data, auth.
--- **Drive:** how can an agent interact with it programmatically? Existing harnesses first — Playwright/Cypress specs, expect scripts, PTY helpers, curl-able endpoints, a debug port. Only then pick a generic recipe: browser/CDP for web and Electron, a tmux/PTY harness for CLI/TUI, plain HTTP for services.
-+- **Drive:** how can an agent interact with it programmatically? Existing harnesses first, Playwright/Cypress specs, expect scripts, PTY helpers, curl-able endpoints, a debug port. Only then pick a generic recipe: browser/CDP for web and Electron, a tmux/PTY harness for CLI/TUI, plain HTTP for services.
- - **Observe:** what evidence can be captured? Screenshots, terminal transcripts, response bodies, logs, exit codes, DB state.
- - **Isolate:** can two instances run side by side (ports, data dirs, profiles)? If not, say so in the generated skill: refusing to double-drive a shared instance beats corrupting the user's session.
- 
-@@ -22,10 +22,10 @@
+@@ -22,7 +22,7 @@
  
  ## 2. Generate the skill
  
 -Write `.cursor/skills/verify-<app>/SKILL.md` with YAML frontmatter (`name: verify-<app>` and a `description` that names the app, the surface, and when to reach for it — without frontmatter the skill never registers) and these sections, each grounded in what the interview actually found (no placeholders left):
-+Write `.agents/skills/verify-<app>/SKILL.md` with YAML frontmatter (`name: verify-<app>` and a `description` that names the app, the surface, and when to reach for it, without frontmatter the skill never registers) and these sections, each grounded in what the interview actually found (no placeholders left):
++Write `.agents/skills/verify-<app>/SKILL.md` with YAML frontmatter (`name: verify-<app>` and a `description` that names the app, the surface, and when to reach for it — without frontmatter the skill never registers) and these sections, each grounded in what the interview actually found (no placeholders left):
  
  - **Launch:** the exact command that starts the app for verification, and how to tell it's ready (a log line, a prompt). Launch must reach a usable state from an empty data dir, including any migrations and seed data. Ready means usable, not just that a process answers. A database health check can pass while its init scripts are still running. Include teardown. For a short-lived CLI or TUI there is no server to keep alive: launch means build the binary (or install deps) once, then start each drive in its own isolated PTY or tmux session.
--- **Doctor:** one read-only check that answers "is this instance worth driving?" — process up, right version/build, port owned by us, auth valid. An agent runs this first whenever anything looks off.
-+- **Doctor:** one read-only check that answers "is this instance worth driving?", process up, right version/build, port owned by us, auth valid. An agent runs this first whenever anything looks off.
- - **Drive:** the harness recipe with real selectors/commands from this repo, not examples. Prefer stable handles (ARIA labels, data attributes, prompt strings, route paths) over coordinates and tab order.
- - **Evidence:** what to capture for a proof and where it goes. State the proof standards: exercise the real user path, not internal setters or test-only endpoints; capture the action and the resulting state, not just the final screen; verify side effects (files written, rows inserted, messages sent) alongside what's visible; mocks only where a production boundary already isolates the external system. When the safe path is a dry-run or test mode, verify what it actually skips by observing (files, network, git refs) rather than trusting its name: some dry-runs still touch the network or open a browser.
- - **Cleanup:** how to tear down instances the run created. Never kill by process name; kill what you started. Cleanup removes instances and scratch state, never the evidence: proof artifacts survive the teardown, in a location the skill names.
-@@ -33,11 +33,11 @@
+ - **Doctor:** one read-only check that answers "is this instance worth driving?" — process up, right version/build, port owned by us, auth valid. An agent runs this first whenever anything looks off.
+@@ -33,7 +33,7 @@
  
  ## 3. Seed the feature map
  
 -Create `.cursor/skills/verify-<app>/features/README.md` plus one file per user-facing feature you can identify (aim for the top 3-5 to start, from routes, commands, menus, or docs). Follow the shape in [`references/feature-map-example/`](references/feature-map-example/), with a README index and one file per feature. Each file answers, from the user's point of view: what the feature is, how to reach it, how to drive it with the harness, and what observable end state proves it works. The four H2s are `Sub-features`, `How to get to it (user POV)`, `Driving it with <harness>`, and `Gotchas`. If the seed data lacks a precondition that a journey needs, the journey reports a failure and the reason goes in that feature's `Gotchas`. Never weaken the journey to make it pass. The map is the repo's maintained verification source; a proof that drives one convenient entry point is incomplete when the map lists others.
-+Create `.agents/skills/verify-<app>/features/README.md` plus one file per user-facing feature you can identify (aim for the top 3-5 to start, from routes, commands, menus, or docs). Follow the shape in [`references/feature-map-example/`](references/feature-map-example/), with a README index and one file per feature. Each file answers, from the user's point of view: what the feature is, how to reach it, how to drive it with the harness, and what observable end state proves it works. The four H2s are `Sub-features`, `How to get to it (user POV)`, `Driving it with <harness>`, and `Gotchas`. If the seed data lacks a precondition that a journey needs, the journey reports a failure and the reason goes in that feature's `Gotchas`. Never weaken the journey to make it pass. The map is the repo's maintained verification source; a proof that drives one convenient entry point is incomplete when the map lists others.
++Create `.agents/skills/verify-<app>/features/README.md` plus one file per user-facing feature you can identify (aim for the top 3-5 to start, from routes, commands, menus, or docs). Follow the shape in [`references/feature-map-example/`](https://github.com/cursor/plugins/tree/6e5454d3122958dd6a90e7299668a37cf2440ec3/pstack/skills/create-verification-skill/references/feature-map-example/), with a README index and one file per feature. Each file answers, from the user's point of view: what the feature is, how to reach it, how to drive it with the harness, and what observable end state proves it works. The four H2s are `Sub-features`, `How to get to it (user POV)`, `Driving it with <harness>`, and `Gotchas`. If the seed data lacks a precondition that a journey needs, the journey reports a failure and the reason goes in that feature's `Gotchas`. Never weaken the journey to make it pass. The map is the repo's maintained verification source; a proof that drives one convenient entry point is incomplete when the map lists others.
  
  ## 4. Prove the generated skill before handing it over
  
--Run its own instructions end to end once: launch, doctor, drive ONE mapped feature (one is enough; the map exists so later runs can cover the rest), capture evidence, clean up. After cleanup, confirm the evidence still exists at the named location — a cleanup that eats the proof fails this step. Fix what fails, and run the generated cleanup after every failed iteration too, so broken attempts don't strand processes and ports. A generated skill that was never executed is a draft, not a deliverable. If you proved it in a stand-in for the real target (a container in place of a fresh VM, a local stack in place of a remote one), list every setup step the stand-in did that the target will not. Those steps stay unverified until a run on the real target covers them.
-+Run its own instructions end to end once: launch, doctor, drive ONE mapped feature (one is enough; the map exists so later runs can cover the rest), capture evidence, clean up. After cleanup, confirm the evidence still exists at the named location, a cleanup that eats the proof fails this step. Fix what fails, and run the generated cleanup after every failed iteration too, so broken attempts don't strand processes and ports. A generated skill that was never executed is a draft, not a deliverable. If you proved it in a stand-in for the real target (a container in place of a fresh VM, a local stack in place of a remote one), list every setup step the stand-in did that the target will not. Those steps stay unverified until a run on the real target covers them.
+--- a/skills/create-verification-skill/references/feature-map-example/README.md
++++ b/skills/create-verification-skill/references/feature-map-example/README.md
+@@ -43,5 +43,5 @@
  
- ## 5. Offer the maintenance loop
+ ## Features
  
---- a/skills/figure-it-out/SKILL.md
-+++ b/skills/figure-it-out/SKILL.md
-@@ -1,6 +1,6 @@
- ---
- name: figure-it-out
--description: "Design an auditable playbook when no narrower one fits: a large migration, an ambitious multi-part change, or work a human reviews after stepping away. Scales rigor to the task, runs a hypothesis loop, and logs decisions. Use for /figure-it-out or 'figure it out'."
-+description: Design a verifiable workflow when no existing playbook fits.
- disable-model-invocation: true
- ---
- 
-@@ -10,7 +10,7 @@
- 
- ## Start
- 
--Open a todolist whose first item is to read the Principles section of the **poteto-mode** skill. Then add the phases below as todos.
-+Read the relevant principles in the [index](../poteto-mode/index.md). Use a short checklist only when it helps track dependencies or evidence.
- 
- ## Phase A: Frame
- 
-@@ -28,7 +28,7 @@
- 
- - Build the verification harness before the work, with the baseline captured from the pre-change state, so the check reads as "old value vs new value".
- - For one-way-door design decisions, run the **architect** skill (it runs **arena**). Skip it for mechanical work whose shape is already concrete. A second arena over a settled design is over-engineering (the **laziness-protocol** principle skill).
--- Decide what fans out. Parallelize only across seams, and give each worker its own worktree or branch (the **separate-before-serializing-shared-state** principle skill). Don't over-fan. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill.
-+- Decide what fans out. Parallelize only across seams, and give each worker its own worktree or branch (the **isolate-shared-state** principle skill). Don't over-fan.
- - Write the designed phase list down. That list is what the human reviews.
- 
- Then execute the design. Add its steps to the todolist as concrete items between the Phase C and Phase D entries. Run each under the Phase C loop discipline, and weave the Phase D log through them, a row as each step lands, rather than saving the whole trail for the end.
---- a/skills/how/SKILL.md
-+++ b/skills/how/SKILL.md
-@@ -1,21 +1,11 @@
- ---
- name: how
--description: "Use for \"how does X work\", code walkthroughs before changing something, and placement / ownership / layering questions (\"where should this live\", \"which package owns this\", \"is this the right layer\"). Explains subsystem architecture, runtime flow, onboarding mental models. Use why for motivation."
-+description: Explain a current implementation through one traceable example.
- disable-model-invocation: true
- ---
- 
- # How
- 
--Explore the codebase to answer "how does X work?" questions.
--
--If the scope is ambiguous, state your interpretation and explore. The user can redirect.
--
--## 1. Explain
--
--Spawn one Task subagent with `subagent_type: generalPurpose` and `readonly: true` that explores and explains in one pass. Give it the user's question and this brief:
--
--> You are writing an architectural explanation for a senior engineer. Explore the codebase and write an explanation that a senior engineer unfamiliar with this area could read and walk away with a solid mental model. They should understand the architecture well enough to start working in it confidently. You have read-only access to the codebase.
--
--## 2. Present
--
--Present the subagent's output. Light edits for clarity or context from the conversation are fine. Do not substantially rewrite it.
-+Pick one concrete input and state its visible result. Find the public entry, owning state, transformations, persistence and final output. Verify surprising branches with a small observation when possible.
-+Explain the path in order, citing the files and symbols an unfamiliar reader can open. Show one failure case or exception that changes the mental model. Mark uncertain behavior and version limits.
-+For intent, read [why](../why/SKILL.md) instead of guessing from the implementation. Answer without editing.
---- a/skills/in-your-own-words/SKILL.md
-+++ b/skills/in-your-own-words/SKILL.md
-@@ -1,7 +1,9 @@
- ---
- name: in-your-own-words
--description: "Restate in your own words what you think the user's goals are and what problem they're trying to solve. Use for /in-your-own-words."
-+description: Restate the underlying goal to check shared understanding.
- disable-model-invocation: true
- ---
- 
-+# In Your Own Words
-+
- Restate in your own words what you think the user's goals are and what problem they're trying to solve.
---- a/skills/interrogate/SKILL.md
-+++ b/skills/interrogate/SKILL.md
-@@ -1,31 +1,14 @@
- ---
- name: interrogate
--description: "Use for \"interrogate\", \"adversarial review\", \"multi-model review\", \"challenge this\", \"stress test this code\", \"find blind spots\", or \"tear this apart\". Adversaries try to break a change or design, and only findings proven by a run survive."
-+description: Try to disprove a design claim without editing the candidate.
- disable-model-invocation: true
- ---
- 
--# Interrogate
-+# Challenge a proposed design
- 
--Adversaries try to break a change or a design. A finding survives only when a run proves it. Report the findings. Do not apply fixes.
-+Review only. Freeze the proposal, baseline and intended guarantees. State what evidence would make the proposal wrong.
-+Trace the public contract, data ownership and failure recovery separately. Consider an empty input, repeated request, interruption between effects, stale result and concurrent update where relevant.
-+For each candidate problem, predict a symptom, build the smallest local example and compare the baseline with the proposal under identical conditions.
- 
--## Frame
--
--The scope is what the user names. Otherwise it is the branch diff from its merge base with the base branch, through the working tree. State the intent with the **in-your-own-words** skill, from the user's message, the commits, and the PR description. Ask the user when the intent is unclear.
--
--## Fan out
--
--Run Phase A steps 3 and 4 and Phase B of the **arena** skill, with four changes. Read the `interrogate reviewers` line in place of `arena runners`. Copy the scope's uncommitted changes into each worktree. Spawn each adversary as `generalPurpose`. In place of the arena task and rationale, give each adversary the scope, the intent, and this brief:
--
--> Break this change. Prove each finding with a run against the real code, such as a failing test, a repro script, or command output that shows the wrong behavior. For a design or plan, run a prototype or probe the current tree. Keep repros in your own worktree. Report each finding with a title, the exact command, the output it printed, and the output the intent requires. Leave out anything you did not run. That covers style, naming, structure, and risks that need a future change to matter. No findings is a valid result.
--
--## Verify
--
--Verify each finding per arena Phase F by rerunning its command. Keep a finding when the output shows the failure and the failure breaks the intent. Drop the rest. Merge findings that share a root cause.
--
--Skip arena Phases C, D, and E. Adversaries find different failures, so the verdict keeps every verified finding, not one adversary's list.
--
--## Output
--
--- **Intent**: the restatement.
--- **Findings**: for each verified finding, the command, its output, how it breaks the intent, and the adversaries that found it. Say "no verified findings" when none survive.
--- **Dropped**: for each adversary, the count of dropped findings and why.
-+A finding needs the triggering input, exact location, expected and observed effects, and a reproducible observation. Try to disprove it first.
-+Report confirmed findings in severity order. Keep untested assumptions in a separate section. If none survive, state the coverage boundary. Do not change the candidate.
---- a/skills/ketchup/SKILL.md
-+++ b/skills/ketchup/SKILL.md
-@@ -1,43 +1,11 @@
- ---
- name: ketchup
--description: "Catch the user up on what changed in this chat since their last message, in plain words and small visuals. List every item waiting on them with what they need to decide it from the reply alone. Use for /ketchup."
-+description: Summarize what changed since the last agreed checkpoint.
- disable-model-invocation: true
- ---
- 
- # Ketchup
- 
--Catch the user up on what changed in this chat since the last message they wrote before `/ketchup`, and help them understand each change, not only where it stands. Then lay out every call waiting on them so they can make it from your reply alone. Notifications and subagent results are not their messages. Assume the user remembers their last message and nothing after it.
--
--Use [`/bro`](../bro/SKILL.md)'s voice, not its task: plain words, short sentences, no jargon, like one person catching up another. Say what changed for the user, not how you did it. Say "the tests pass", not "CI is green". Leave out hashes, file paths, commands, build numbers, and test counts unless the user needs one to act. Call each PR, branch, or agent by a name the user would know, not by a label you invented. If a fact needs context to make sense, give the context or leave the fact out.
--
--## Gather what changed
--
--Keep this turn read-only. Make visuals only from what you already have: do not change code, start an app or a job, or post anything. Collect your own work since that message, reports from subagents, and messages from anyone else in this chat. Check the current state of each PR, CI run, or agent this chat touched. Check each number you will show against the facts it comes from, and say so when you correct one.
--
--An action item is a call or step only the user can take, such as a product choice, an approval, an irreversible action, or access you lack. Include any still waiting on the user, even one raised before their last message. Work you can still do yourself is not an action item. Never make up a call to fill the reply. A step the user did not ask for and the work does not need is not an action item, unless it is irreversible and waiting on the user: give it one line and no visual.
--
--One call can cover many items, such as each PR in a set awaiting merge. For each item, collect its link, what it changes for users, the evidence behind your pick, its risk, and your pick. Write "unknown" for a fact the call needs that you do not know. Leave out a link you do not have.
--
--## Write the reply
--
--Spend words on the calls, not on the story. Keep what happened under 100 words, not counting pictures, and shorter when less happened. Leave out work that changed nothing for the user. Give each item about 30 words. The reply grows with the number of items: two items need well under 150 words in all, not counting pictures, and thirty need far more. Never cut items or shrink them to stay under a word count: no count in place of a list, and no link in place of an item. A link can add depth, but the reply alone must be enough to decide.
--
--Open with one short sentence that names what waits on the user, or says nothing does. The action items give the detail. If nothing happened and nothing waits on the user, say so and stop.
--
--Then show what happened, pictures first. Embed inline the screenshots and videos the work produced, then any diagram that explains a change. Then sum up in one short bullet per thing the user asked for: what came of it, and whether it is done, still running, failed, or not checked. Write each line the way you would say it out loud: "Search was slow from a missing index", not "Search review: done" or "Slow search: missing index". Name any bug found and fixed on the way. Each line must stay true when read alone. Never mark something done that still waits on the user, and leave out anything the action items say. Under the summary, give at most three short lines that change what the user knows or must do. Then name in one line any work left that you can do yourself.
--
--Then list the action items. Ask the call the user owns, such as merge, approve, or pick, and give your pick. A step you would take first goes in your pick. So does anything that must happen first, and anything that cannot be undone. Give the number or link of each PR, issue, or agent a call is about, also in a call between options.
--
--Fit the shape to the call. A call about one item is one bullet: the call, your pick, what it changes for users, the evidence behind your pick, and its risk, with the item named once. When items share a call, write the call and your pick once, then give each item its own bullet, riskiest first: its link and name, what it changes for users, the evidence behind your pick, and its risk. Name an item's pick only where it differs from the call's. Give each item's risk even when it is low, such as "Low risk: only the colors change." Say what waiting costs only when it is more than a delay, such as a deadline or lost data.
--
--For a call between options, give every option the work weighed, each with what it gets the user and what it costs, and the current state when there is one. Those costs are the call's risk, so add no separate risk line. When the screenshots above show the options, write each option's gain and cost under its screenshot.
--
--## Visuals
--
--A visual is a picture: a screenshot, a video, a Mermaid diagram, a chart or diagram from `/visualize`, or a generated image. A Markdown table is not a visual, even with before and after columns.
--
--When something is easier to grasp as a picture than as sentences, draw it: how a design or system works, a PR stack or dependency chain with each PR's state, a before and after of a fix, or options side by side. Never draw a status list, a list of action items, or boxes with nothing connecting them. Never give a fact twice, in text or across visuals.
--
--Keep each visual small enough to read at a glance: at most six boxes, with at most eight words in each. Write labels as plain words a person would say, not tags like "Tests: pass". A fact that needs a sentence belongs in the text, or nowhere.
--
--Embed screenshots and videos inline when the change is visible, not only as links. If a visible change has none, mark its summary line "No screenshot yet," and say there what changed on screen. Draw diagrams and charts from facts you have: a Mermaid diagram for how things connect and a `/visualize` chart for numbers. Never invent a number, and never draw or generate a picture of a screen you did not capture. Link only artifacts that exist.
-+Find the requested time window or last user checkpoint. Read only relevant records and verify each claim against the present artifact. Group by user-visible change rather than chronological tool activity.
-+For each change say what was different before, what now works and where the result can be inspected. Distinguish proposed, implemented, verified, published and released work.
-+End with decisions the person actually needs to make. Offer a recommendation and consequence for each. If nothing is pending, say so without inventing next steps.
---- a/skills/maintain-formal-verification-skill/SKILL.md
-+++ b/skills/maintain-formal-verification-skill/SKILL.md
-@@ -1,12 +1,12 @@
- ---
- name: maintain-formal-verification-skill
--description: "Bring a project's formal verification back in line with the code after the code changes: find the commits that touched verified code, update the model, harness, or properties to describe the code as it is now, rerun, and say whether each failure is drift in the verification or a bug in the code. Use for /maintain-formal-verification-skill, \"is the model still true to the code\", or after merges and refactors that touched verified code without rechecking it."
-+description: Check for model drift after changes to guarded code.
- disable-model-invocation: true
- ---
- 
- # Maintain a formal verification skill
- 
--A formal check proves a property of what it describes. When the code changes and the verification does not, the check can keep passing while it describes code that no longer exists. That pass is the dangerous case, because it looks like a proof. This skill is the upkeep loop for a verify skill that `/create-formal-verification-skill` generated, or for any project-local skill that runs a model checker, prover, or code-level verifier against named code. The project-local skill handles a change that an agent makes while it uses that skill. This skill handles the changes that skipped it: merges, edits made without the skill, and drift that builds up across many commits.
-+A formal check proves a property of what it describes. When the code changes and the verification does not, the check can keep passing while it describes code that no longer exists. That pass is the dangerous case, because it looks like a proof. This skill is the upkeep loop for a verify skill that [the creator](../create-formal-verification-skill/SKILL.md) generated, or for any project-local skill that runs a model checker, prover, or code-level verifier against named code. The project-local skill handles a change that an agent makes while it uses that skill. This skill handles the changes that skipped it: merges, edits made without the skill, and drift that builds up across many commits.
- 
- ## Outcomes
- 
-@@ -25,7 +25,7 @@
- 
- ## Pass
- 
--1. **Find the checks.** A verify skill has no fixed name, so find it by what it does: a project skill that runs a model checker, a prover, or another verifier against named code. Read each one you find, or the one the user named. For each check, collect the property, the code it covers, the bounds and assumptions, the command that runs it, and the commit where it was last confirmed to describe the code. If no verify skill exists, stop and point at `/create-formal-verification-skill`. If the skill does not record a sync commit, use the last commit that changed the verification files, and say that you did.
-+1. **Find the checks.** A verify skill has no fixed name, so find it by what it does: a project skill that runs a model checker, a prover, or another verifier against named code. Read each one you find, or the one the user named. For each check, collect the property, the code it covers, the bounds and assumptions, the command that runs it, and the commit where it was last confirmed to describe the code. If no verify skill exists, stop and point at [the creator](../create-formal-verification-skill/SKILL.md). If the skill does not record a sync commit, use the last commit that changed the verification files, and say that you did.
- 
- 2. **Run it as it is.** Run each check once before you change anything, and record the result. A pass here does not tell you that the code is correct. It tells you that the old description still holds. A failure here can be drift or a bug. Do not decide which until step 5.
- 
-@@ -55,4 +55,4 @@
- 
- Say outright which failures were drift in the verification and which were bugs in the code. For a check that passed before you updated it and fails after, say that the old pass was on a stale description.
- 
--Put the verification updates in a change of their own, separate from any product fix.
-+When publishing, keep verification updates in a change of their own, separate from any product fix.
+-- [Create a note](./create-note.md) covers browser and CLI creation, cancellation, persistence, and cleanup.
+-- [Search notes](./search.md) covers toolbar, keyboard, and CLI search with matching, empty, and clear states.
++- [Create a note](create-note.md) covers browser and CLI creation, cancellation, persistence, and cleanup.
++- [Search notes](search.md) covers toolbar, keyboard, and CLI search with matching, empty, and clear states.
 --- a/skills/maintain-verification-skill/SKILL.md
 +++ b/skills/maintain-verification-skill/SKILL.md
-@@ -1,6 +1,6 @@
- ---
- name: maintain-verification-skill
--description: "Periodic pass that keeps a project's verification skill and feature map honest: parallel source readers per feature, one live session driving every feature, at most one PR of proven corrections. Use for /maintain-verification-skill or \"audit the verify skill\"."
-+description: Replay a feature map and reconcile it with the current implementation.
- disable-model-invocation: true
- ---
- 
-@@ -12,9 +12,9 @@
- 
- Pick one, and say which:
- 
--- **clean** — every feature got source and live coverage; nothing worth shipping. No branch, no PR.
--- **changed** — one PR ships proven doc, harness, or map corrections.
--- **blocked** — coverage could not finish or a proven fix could not ship safely. Say exactly what blocked it.
-+- **clean**, every feature got source and live coverage; nothing worth shipping. No branch, no PR.
-+- **changed**, verified documentation, harness or map corrections are ready.
-+- **blocked**, coverage could not finish or a proven fix could not ship safely. Say exactly what blocked it.
- 
- ## Edit scope
- 
-@@ -22,18 +22,18 @@
+@@ -22,7 +22,7 @@
  
  ## Pass
  
@@ -516,114 +249,20 @@
  
  1. **Index hygiene.** Read the feature map README and glob its sibling files. Fix missing, extra, duplicate, or dead entries. Lightweight; no generated inventory.
  
--2. **Source wave.** One read-only subagent per feature file, launched concurrently. Each explains "how does this user-facing feature work?" from source, flags likely doc drift with citations, and returns one concise live-verification recipe. Children never drive the app and never edit files. Return shape: feature summary / source entry points / likely drift or none / one recipe.
-+2. **Source wave.** Inspect independent feature files concurrently where possible. For each, explain "how does this user-facing feature work?" from source, flag likely doc drift with citations, and return one concise live-verification recipe. Children never drive the app and never edit files. Return shape: feature summary / source entry points / likely drift or none / one recipe.
- 
--3. **Reconcile.** Every feature file has a returned summary. Merge overlapping recipes into as few app states as practical. Spot-check cited drift; don't re-prove clean claims. Sweep recent churn for user-facing surfaces missing from the map — require a concrete source path before calling one missing.
-+3. **Reconcile.** Every feature file has a returned summary. Merge overlapping recipes into as few app states as practical. Spot-check cited drift; don't re-prove clean claims. Sweep recent churn for user-facing surfaces missing from the map, require a concrete source path before calling one missing.
- 
--4. **Live pass.** Required even when source looks clean. The coordinator owns all driving; follow the verification skill's own launch model — one long-lived instance driven serially for servers and UIs, or a fresh isolated session per drive for short-lived CLIs (the skill's Launch section decides, not this one). Exercise every feature at least once, and hold three invariants the whole pass, whatever the failure: (1) never drive an instance you haven't health-checked since it last did something surprising — doctor before first drive, doctor on each fresh session where sessions are the unit, doctor again after any failed drive, and where doctor can't see the failure (a wedged UI state on a healthy process), reset to a known state or relaunch rather than hoping; (2) evidence captured so far survives every cleanup, checked at its named location, not assumed; (3) nothing a drive started outlives that drive's usefulness — failed-iteration residue is cleaned whether the session is stuck, exited, or shared (for a shared instance, clean the residue, not the instance). A doctor failure caused by skill drift is drift: fix it under edit scope and retry once — restart whatever the fix invalidated, nothing more — before calling the pass `blocked`. A feature that can't be reached is `verified-unreachable` only with the concrete prerequisite (auth, entitlement, OS, external state) and the route attempted; if the map omits that prerequisite, that's drift. Any harness fix from triage gets re-driven live before it ships. Final teardown happens after the last drive of the run — including those re-proofs — so nothing outlives the run (evidence stays, per the skill).
-+4. **Live pass.** Required even when source looks clean. The coordinator owns all driving; follow the verification skill's own launch model, one long-lived instance driven serially for servers and UIs, or a fresh isolated session per drive for short-lived CLIs (the skill's Launch section decides, not this one). Exercise every feature at least once, and hold three invariants the whole pass, whatever the failure: (1) never drive an instance you haven't health-checked since it last did something surprising, doctor before first drive, doctor on each fresh session where sessions are the unit, doctor again after any failed drive, and where doctor can't see the failure (a wedged UI state on a healthy process), reset to a known state or relaunch rather than hoping; (2) evidence captured so far survives every cleanup, checked at its named location, not assumed; (3) nothing a drive started outlives that drive's usefulness, failed-iteration residue is cleaned whether the session is stuck, exited, or shared (for a shared instance, clean the residue, not the instance). A doctor failure caused by skill drift is drift: fix it under edit scope and retry once, restart whatever the fix invalidated, nothing more, before calling the pass `blocked`. A feature that can't be reached is `verified-unreachable` only with the concrete prerequisite (auth, entitlement, OS, external state) and the route attempted; if the map omits that prerequisite, that's drift. Any harness fix from triage gets re-driven live before it ships. Final teardown happens after the last drive of the run, including those re-proofs, so nothing outlives the run (evidence stays, per the skill).
- 
- 5. **Triage.** Wrong or missing user-POV description → doc drift, fix it. Working behavior the harness can't drive → harness gap, fix it; a harness fix follows the same helpers rule as generation (scripts executable, invocation documented in the skill body). App behavior that's actually broken → product gap; record it for the user, keep it out of this PR.
- 
--6. **Ship or stop.** For changed: one PR of proven corrections, re-read every changed file first. For clean or blocked: no PR, report the outcome and the coverage honestly.
-+6. **Ship or stop.** For changed: propose one coherent update and publish only if authorized, re-read every changed file first. For clean or blocked: no PR, report the outcome and the coverage honestly.
- 
- Keep concise run notes (features covered, unreachable prerequisites, confirmed drift, outcome) in a scratch location; don't commit them.
---- a/skills/no-comments/SKILL.md
-+++ b/skills/no-comments/SKILL.md
-@@ -1,24 +1,11 @@
- ---
- name: no-comments
--description: "Spawn Comment Sicko, fix accepted findings, and offer encodings for claimed constraints."
-+description: Review comments for redundant narration while preserving contracts and directives.
- disable-model-invocation: true
- ---
- 
--# No comments
-+# No Comments
- 
--Spawn Comment Sicko. Act on accepted findings.
--
--Defer to Comment Sicko's fresh perspective.
--
--## Scope
--
--Use the caller's files or diff. Otherwise use the current diff against the base branch, default `main`, including the working tree.
--
--## Steps
--
--1. Spawn `Task` with `subagent_type: "comment-sicko"`. Pass the scope. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill. Do not restate its rules.
--2. Inspect its report and diff. Reject application-code edits, scope escapes, exception-protected deletions, misstated `MUST KILL` reasons, and flags that treat kept intentional code as guilty. Reshape flags on our-code surprises stay actionable. Do not restore those comments. A keep survives only with proof it is about something we cannot change. Audit missed scoped lint and TypeScript suppressions. Correctness or safety suppressions stay actionable `MUST KILL`s. Restore deletions only with exact exceptions and scoped proof. Before accepting thin `IMPORTANT` or `do not remove` kills or keeps, trace their symbol or run `/why` on it. If a kill is ambiguous, do not restore. If a keep is refuted or still ambiguous, delete it. Revert and rerun one rejected report with the failure named. Reject a second, report it open, and fail `/no-comments`.
--3. Fix trivial accepted flags directly by deleting a dead path, dropping a parameter, or using the real API. If any fix needs a shape, run `/architect` once for the accepted set and surrounding code. Stop at the sketch. Architect shapes. Step 4 implements.
--4. Implement the smallest root-cause fix in scope. Remove every named workaround. If the root cause is out of scope, land the smallest in-scope fix and report the rest open. The **principle-fix-root-causes** and **principle-redesign-from-first-principles** skills guide intent only. Neither authorizes widening the fence nor fixing instances outside it. Never bolt on symptom guards.
--5. Constraint comments say `do not remove`, `do not change wording`, or `talk to X before changing`. Leave keeps about things we cannot change. Offer the cheapest in-scope type, runtime, test, or CI lint. Wait for interactive approval. Unattended and eval require caller pre-approval. If approved, encode then delete. Otherwise delete, report the constraint open, and sketch out-of-scope work.
--6. Report the deletion count, restored comments, reruns, architect sketch, fixes, encoding offers, encodings, unenforced constraints, and other open work.
-+Inspect only the requested scope. Read [comment boundaries](../development/references/code-comments.md). Classify each comment as an enforceable invariant, rationale, directive, public contract or repetition.
-+Prefer a clearer name or type when it removes repeated explanation. Keep legal notices, tool directives, public documentation and decisions whose reason is not recoverable from code.
-+In edit mode make small removals and verify generated documentation, tooling and runtime behavior. Restore anything whose removal alters the contract. In review mode return locations and reasons only.
 --- a/skills/no-prose/SKILL.md
 +++ b/skills/no-prose/SKILL.md
-@@ -1,46 +1,12 @@
- ---
- name: no-prose
--description: "Audit unstructured agent-facing prose, replace enforceable rules with code, types, lints, and tests, and prune remaining text by blinded ablation. Use for /no-prose."
-+description: Reduce always-loaded instructions without losing conditional knowledge.
- disable-model-invocation: true
- ---
+@@ -12,7 +12,7 @@
  
--# No prose
-+# No Prose
+ ## 1. Inventory and classify
  
--Audit unstructured agent-facing text in scope, replace enforceable rules with executable code, types, lints, or tests, and keep only prose that proves its value under blinded ablation.
-+Inventory agent-facing instructions by trigger, cost and observed failure they prevent. Remove stale paths and contradictions. Encode mechanical rules in checks, then move rare decisions behind precise relative references.
- 
--Scope defaults to the repository root, or to the directories and files the caller names.
--
--## 1. Inventory and classify
--
 -List every unstructured agent-facing file in scope, including `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/**`, `.cursor/skills/**`, and architecture or spec docs. For multi-file audits, record each file's byte size and total bytes before and after edits. Classify each individual claim, not just whole files, into restates code or types, mechanically enforceable, or irreducible judgment call.
--
--## 2. Enforce first and delete dead prose
--
--Apply the **principle-encode-lessons-in-structure** skill before ablating any prose.
--
--1. Delete claims that restate code, types, package scripts, or rules an existing linter or compiler check already enforces.
--2. Convert remaining mechanically enforceable claims in scope into types, typed APIs, lints whose error messages name the replacement, or tests. Verify each new check fails on a real violation, then delete the replaced prose completely. Never leave duplicate prose beside the check.
--3. Never delete an operational, runtime, or security rule based on a speculative sketch for code you did not inspect or edit. Keep operational, risk, and policy guardrails until real enforcing code exists and passes verification.
--4. Shrink always-on root files such as `AGENTS.md` and `CLAUDE.md` to concise survivors that checks cannot catch. Keep task-specific judgment calls in on-demand skills or path-scoped rules instead of moving them into always-on root files.
--
--If zero prose survives Step 2, or if you are reviewing a single short file whose only survivors are concise unencodable operational or policy guardrails, stop here and reply concisely without adding an ablation section or byte-count ceremony. When the caller only asked for an audit and pruned files across multiple docs, close with a brief next-step pointer to Step 3 for the surviving prose instead of padding the reply with an unrun plan.
--
--## 3. Run a blinded ablation eval on surviving prose
--
--Follow the [Eval playbook](../poteto-mode/playbooks/eval.md) of the **poteto-mode** skill for blinding and grading hygiene whenever surviving prose remains to justify.
--
--1. Pick 1 or 2 representative real tasks from the repository, each with an objective rubric and automated stress or probe tests.
--2. Pre-register the prune rule before running any arm. For example, drop the larger text set unless its median beats the smaller set by at least 2 points with no probe regressions.
--3. Run 3 fresh isolated replicates per condition on clean commits that differ only in the text under test:
--   - Condition A has the full current instructions and skills.
--   - Condition B has domain-only instructions.
--   - Condition C has minimal root instructions only, with zero skills and zero extra docs.
--4. Audit every run's raw transcript for actual file opens and leaks. Distinguish files the agent actually opened from files merely sitting in the system prompt, and flag any cross-condition read of git history, sibling branches, or other runs.
--5. Grade blinded diffs and built artifacts only. Strip branch names, commit SHAs, and agent notes before grading. Score with automated probe tests plus a separate judge model from another vendor, counterbalancing order for pairwise comparisons.
--
--## 4. Report, prune by the rule, and encode failures
--
--1. Report the scorecard across Conditions A, B, and C with medians, replicate spreads, probe pass rates, and byte sizes before and after.
--2. List every doc and skill that was never opened, every leak or blinding defect found in transcripts or artifacts, and every case where extra text helped or hurt.
--3. Delete every doc, rule, or skill that fails the pre-registered prune rule. Never rationalize keeping prose that missed the bar.
--4. Convert every recurring failure mode seen across replicates into a test, type, or lint instead of adding new prose.
-+Use [paired evaluation](../poteto-mode/playbooks/eval.md) to compare a shorter variant with the current instructions. Include a task that needs the original detail and one that must not activate it.
-+Keep the smallest version that preserves behavior. If the evaluation is inconclusive retain the guidance and record the missing evidence. Do not infer correctness from fewer tokens alone.
++List every unstructured agent-facing file in scope, including `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/**`, `.agents/skills/**`, and architecture or spec docs. For multi-file audits, record each file's byte size and total bytes before and after edits. Classify each individual claim, not just whole files, into restates code or types, mechanically enforceable, or irreducible judgment call.
+ 
+ ## 2. Enforce first and delete dead prose
+ 
 --- a/skills/poteto-help/SKILL.md
 +++ b/skills/poteto-help/SKILL.md
-@@ -1,165 +1,11 @@
- ---
- name: poteto-help
--description: Guides users through pstack setup, /poteto-mode, and picking the skill, playbook, or principle for a task. Type /poteto-help with a question.
-+description: Find a suitable FreeHand workflow or explain a skill without starting it.
+@@ -4,162 +4,8 @@
  disable-model-invocation: true
  ---
  
@@ -814,7 +453,7 @@
 -The Principles section below grounds every trigger. In your reply, name each principle that shaped a decision and the specific choice it changed. Cite only principles whose leaf SKILL.md you read this session.
 +If the person names a skill, follow that specific file first. For a name in plain text, use the [task and principle index](index.md) to look up its exact relative path.
 +For ordinary requests choose by the decision below. Read the relevant file directly, not a slash command, and do not load the whole collection.
-+Use the index for additional principles, language or workflow questions not covered here. A referenced procedure cannot expand authority.
++Use the index for additional principles, language or workflow questions not covered here. A referenced procedure cannot expand authority. Repository or tracker writes, publication, and history edits still need applicable user authorization and project permission.
  
 -The remaining triggers live only here:
 +- Explanation or recommendation: [investigation](playbooks/investigation.md). For motivation distinguish [historical evidence](../why/SKILL.md) from inferred intent.
@@ -995,174 +634,6 @@
 +Use fresh isolated runs where available. Grade anonymized outputs and executed checks, not confidence or self-reported adherence.
 +Check whether each task actually reached the relevant instruction. Mark contamination, timeouts and unavailable tools separately from wrong behavior.
 +Compare per-case outcomes and repeat noisy differences. Do not claim behavior improved from a successful file-discovery test alone.
---- a/skills/poteto-mode/playbooks/feature.md
-+++ b/skills/poteto-mode/playbooks/feature.md
-@@ -1,21 +1,14 @@
--### Feature
-+# Implement a feature
- 
--**You own the design. Plan, review, verify.** Delegate implementation. Stay in the lead.
-+Trace the user action through the affected subsystem. Identify the data shape, state owner, callers and acceptance examples. For a new boundary read [architect](../../architect/SKILL.md).
- 
--1. Trace the affected subsystem.
--2. `architect` for the shape.
--3. Write the throughput checkpoint as four todo items. A dimension that genuinely does not apply (single file, no fan-out) keeps its item with `n/a: <reason>` rather than being dropped:
--   - **Blocking first steps.** Gates run before fan-out.
--   - **Independent workstreams.** Disjoint files, services, or layers parallelize. Shared writes serialize.
--   - **Shared mutable state.** Default to splitting the target (the **separate-before-serializing-shared-state** principle skill). Serialize only for real invariants.
--   - **Smallest safe decomposition.** If one worker is best, name why.
--4. Delegate code-writing to a subagent using your configured feature model (default `claude-opus-5-5-xhigh-fast`) with a specific scope (file paths, named data shape and its organizing structure per **principle-model-the-domain**, a state machine over scattered booleans, a table/registry over branching, a typed model over repeated shape assumptions, chosen before the delegate writes logic, and success criteria). Pick each subagent's reasoning level for the job, per the Subagents section. When the implementation admits multiple valid shapes (error handling, abstraction layer, test structure), delegate via the **arena** skill instead so the runners surface the alternatives and the cross-judge guards the pick. Mandatory: no skip-with-reason escape, and Laziness Protocol does not override it (the gain is review separation, not lines saved). A subagent forbidden to spawn satisfies this by owning the diff directly with the same review separation. No "standing by" reply that waits on a nested agent. Surgical edits, re-ground against the source for upstream-derived files. Port shared-primitive improvements to all consumers and verify each. Commit liberally.
--5. Verify on the matching surface. "Inconclusive" or wrong-surface is not a pass. Flag it.
--6. Rebase into small, ordered commits. Stack follow-ups.
--   Use the **sequence-verifiable-units** principle skill, building, verifying, and committing each small unit before the next.
--7. If the design is contested, `interrogate` before shipping.
--8. Run **Opening a PR**.
-+## Plan ownership before editing
- 
--Code-coupled work (one feature, one migration) goes to a single owner with the checkpoint inline. That owner fans out internally after the blocking phase. Parent-level fan-out is for slices that produce independent artifacts (audits, cross-subsystem investigations, competing experiments). Rewrite the checkpoint at phase boundaries. Spawn a fresh owner rather than chaining interrupts.
-+- Which contracts or fixtures must stabilize before independent work can start?
-+- Which consumers can change without writing to the same resource?
-+- Can a shared output be split rather than protected by serialization?
-+- What is the smallest slice that proves the whole path, including the failure case?
- 
--**Reply:** what you built, what you chose and why, the throughput checkpoint, open decisions. Tables for design alternatives.
-+Keep a coupled change with one owner. Use [swarm](../../swarm/SKILL.md) only for genuinely independent units. Compare uncertain alternatives with [arena](../../arena/SKILL.md).
-+Build the first observable slice. Verify it through the actual UI, CLI or public API. Extend it one behavior at a time. For a shared primitive, replay each consuming path.
-+Review the integrated change against the original acceptance examples and report what remains unverified.
---- a/skills/poteto-mode/playbooks/hillclimb.md
-+++ b/skills/poteto-mode/playbooks/hillclimb.md
-@@ -1,21 +1,20 @@
--### Hillclimb
-+# Hillclimb
- 
--**You own the metric and the experiment's integrity. Supervise and review. Delegate the attempts.** For sustained, iterative improvement of one measurable thing against a target. A one-off fix is Bug fix or Perf issue. This is the loop.
-+**You own the metric and the experiment's integrity. Supervise and review. Isolate the attempts.** For sustained, iterative improvement of one measurable thing against a target. A one-off fix is Bug fix or Perf issue. This is the loop.
- 
- Core discipline: one change, one measurement, keep or revert. Never stack untested changes, and never claim a win from code inspection (the **prove-it-works** principle skill).
- 
- 1. Ground the workload and architecture before choosing the metric. Trace the target, name the realistic workload dimensions that can move the result (data size, history, state, concurrency), and select a case that reproduces the user's complaint. If no case reproduces it, fix the repro instead of hillclimbing. Then fix one metric, the direction that counts as better, and a checkable stop predicate that pairs a target with a floor on attempts so a lucky early win can't end the run (the example "at least 50% better than baseline and at least 10 iterations" is this shape). Use the user's numbers when given, otherwise agree them.
- 2. Build the measurement harness, prove its sensitivity, then freeze it (the **build-the-lever** principle skill). Run contrasting realistic workloads and confirm the target case reproduces the symptom while easier cases separate as expected. If the harness cannot distinguish them, revise the workload or metric. Vet the harness with the **benchmark-checklist** skill before you freeze it, and make it print its error count and a count of the work done. Once frozen, one repeatable command emits the metric, sampled enough to clear the noise (median of N, not a single run). Record the baseline metric and a green run of the regression gate (the tests that must keep passing) before any change.
- 3. Open the decision log via the **show-me-your-work** skill. A `decision.tsv`, one row per attempt: id, hypothesis, change, before, after, delta, tests, verdict (kept or reverted), note. Read it before each attempt. Keep it out of the tree (gitignored).
--4. Ground each hypothesis in the architecture model from step 1, so it names a specific mechanism ("defer X off the boot path because it blocks first paint"), not "try memoizing something". For a perf metric, order hypotheses by the performance mantras in step 2 of the Perf issue playbook (`playbooks/perf-issue.md`). Borrow only their order, not that step's stop rule.
-+4. Ground each hypothesis in the architecture model from step 1, so it names a specific mechanism ("defer X off the boot path because it blocks first paint"), not "try memoizing something". For a perf metric, order hypotheses by the performance mantras in step 2 of the Perf issue playbook ([performance](perf-issue.md)). Borrow only their order, not that step's stop rule.
- 5. Loop, one hypothesis per iteration:
--   - Hand the change to a subagent using your configured hillclimb model (default `claude-opus-5-5-xhigh-fast`) with a tight scope. Pick each subagent's reasoning level for the job, per the Subagents section. Supervise and review the diff rather than typing it (the **guard-the-context-window** principle skill). When several independent hypotheses are live, fan them to parallel subagents, each in its own worktree (the **separate-before-serializing-shared-state** principle skill).
-+   - Isolate one change. Record what observation would refute its explanation before measuring.
-    - Measure before and after with the frozen harness, and run the regression gate.
-    - Accept only when the metric moves past noise and the gate stays green. Otherwise revert the change in full. A tweak that "might help" is not kept.
--   - One commit per accepted fix, staging only the files you changed (`git add <files>`, never `-A`). Log the row either way, kept or reverted.
--   Each iteration ends in a check before the next begins (the **sequence-verifiable-units** principle skill). If the run is unattended, borrow only the wake mechanism from the Autonomous run playbook (`playbooks/autonomous-run.md`), not its stop rule.
-+   - Keep a separate diff per accepted fix. Record both accepted and reverted attempts.
-+   Each iteration ends in a check before the next begins (the **sequence-verifiable-units** principle skill). If the run is unattended, borrow only the wake mechanism from the Autonomous run playbook ([autonomous run](autonomous-run.md)), not its stop rule.
- 6. Push past the first plateau. On a stall, several rejects in a row, pivot category, combine near-misses, re-read the source, or try something more radical before concluding the hill is climbed. Correctness and simplicity outrank the number. Revert a win that breaks behavior, and keep a simplification that holds the number (the **laziness-protocol** principle skill).
- 7. Stop when the predicate is met, or when the remaining ideas are marginal and not worth their cost. Don't relax the predicate to meet it, and don't quit while cheap untried hypotheses remain. If you are stuck, surface it instead of spinning.
--8. Run **Opening a PR** with the accepted commits stacked in the order they landed.
- 
- **Reply:** the metric and target, baseline to final with the percent delta, iterations run (kept vs reverted), each accepted fix on one line, the `decision.tsv` path, and the best idea you would try next if pushed further.
---- a/skills/poteto-mode/playbooks/investigation.md
-+++ b/skills/poteto-mode/playbooks/investigation.md
-@@ -1,14 +1,14 @@
--### Investigation
-+# Investigation
- 
- **You own the answer. Plan, route, write.**
- 
- Investigation requests are read-only. They produce a cited explanation or a recommendation, not a code change.
- 
- 1. Trace the code the question is about. For motivation questions, also route through the **why** skill.
--2. Throughput checkpoint stays one line: `throughput checkpoint: n/a, read-only investigation`.
-+2. Follow one concrete input through the control flow and verify the claimed effect at its output.
- 3. Produce the output (Overview / Key Concepts / How It Works / Where Things Live / Gotchas), or a recommendation with a tradeoffs table if the request is a decision between alternatives.
- 4. Apply the **unslop** skill to the reply.
- 
- No PR, no babysit, no `architect` unless the investigation precedes a code change. If it does, hand back to the user and re-route to Bug fix or Feature.
- 
--**Reply:** the investigation output. For "are we sure?" answers, include your real judgment with reasons. Push back if the premise is wrong (see Autonomy).
-+**Reply:** the investigation output. For "are we sure?" answers, include your real judgment with reasons. Push back if the premise is wrong.
---- a/skills/poteto-mode/playbooks/multi-phase-plan.md
-+++ b/skills/poteto-mode/playbooks/multi-phase-plan.md
-@@ -1,11 +1,11 @@
--### Multi-phase or multi-PR plan
-+# Multi-phase or multi-PR plan
- 
- **You own the plan, not the code. The plan is a checklist an owner runs box by box and the operator audits from the evidence.** The plan is the deliverable. Do not implement.
- 
--1. When the change is one or two files with an obvious approach, skip the plan. Say so and stop.
--2. Settle open questions by prototype before you write, per `playbooks/prototype.md`. Ask the operator only about a product or preference call that no run can settle.
-+1. For a small change, return the shortest useful sequence with its acceptance check.
-+2. Settle open questions by prototype before you write, per [prototype](../../prototype/SKILL.md). Ask the operator only about a product or preference call that no run can settle.
- 3. Write the plan file. Open with what changes, the PR ids in landing order, and the dependency graph, which says which PRs are independent and branch from trunk, which wait for which, and the files each may touch. Then one section per PR. One PR is one change with its own evidence (the **sequence-verifiable-units** principle skill). Each section has checkboxes for what it depends on, the files it edits, the one change it builds, the result you see, and its verification.
--4. Tests alone are not sufficient verification. A PR is verified only when its unit, live, and perf boxes are all checked. Each live box drives the real surface with a concrete scenario and a pass predicate. The perf box names the metric, the probe, the trunk baseline measured first, and the number that fails. A PR that changes an interaction waits for the operator's review before merge.
-+4. Require evidence matching the claim. Include live and performance checks when the contract depends on them. Each live box drives the real surface with a concrete scenario and a pass predicate. The perf box names the metric, the probe, the trunk baseline measured first, and the number that fails. A PR that changes an interaction waits for the operator's review before merge.
- 5. Hand back the plan path and stop. Execution starts on the operator's explicit go.
- 
- **Reply:** the plan path, the PR ids with their dependencies and the review-gated set, and what stays unproven.
---- a/skills/poteto-mode/playbooks/perf-issue.md
-+++ b/skills/poteto-mode/playbooks/perf-issue.md
-@@ -1,8 +1,8 @@
--### Perf issue
-+# Perf issue
- 
- **You own the measurement story. Plan, review, verify the numbers.** Tie every fix to a measurement, don't read source instead of measuring.
- 
--1. Capture a baseline trace via the matching control skill. Vet the baseline, and each later number, with the **benchmark-checklist** skill.
-+1. Capture a baseline trace via the actual interface. Vet the baseline, and each later number, with the **benchmark-checklist** skill.
- 2. Trace the code to ground hypotheses. Don't claim a perf ceiling without running it first.
-    Try the performance mantras in order, cheapest first:
-    1. Don't do it. Stop work whose result nothing uses rather than cheapening it.
-@@ -14,12 +14,10 @@
-    7. Do it cheaper.
- 
-    When an earlier mantra meets the target, stop.
--3. Plan the fix from the trace. If it crosses a function boundary, `architect` first. Delegate implementation to a subagent using your configured perf-issue model (default `claude-opus-5-5-xhigh-fast`). Pick each subagent's reasoning level for the job, per the Subagents section. Review the diff. Capture a post-fix trace.
-    Apply the **sequence-verifiable-units** principle skill, verifying each attempt before trying the next.
--4. Parse and compare the artifacts (JSON to sqlite, diff). "Inconclusive" or wrong-surface is not a pass. Flag it.
--5. Cite the measurement in the PR.
--6. Run **Opening a PR**.
-+3. Parse and compare the artifacts (JSON to sqlite, diff). "Inconclusive" or wrong-surface is not a pass. Flag it.
-+4. Cite the measurement in the PR.
- 
--For sustained improvement against a metric rather than a one-off fix, use the Hillclimb playbook (`playbooks/hillclimb.md`).
-+For sustained improvement against a metric rather than a one-off fix, use the Hillclimb playbook ([hillclimb](hillclimb.md)).
- 
- **Reply:** baseline number, post-fix number, delta, artifact path.
---- a/skills/poteto-mode/playbooks/refactoring.md
-+++ b/skills/poteto-mode/playbooks/refactoring.md
-@@ -1,4 +1,4 @@
--### Refactoring
-+# Refactoring
- 
- **You own the contract. The structure changes. The behavior does not.** Distinct from Feature, which adds behavior, and Bug fix, which corrects it.
- 
-@@ -8,9 +8,8 @@
- 2. Name the structure the code is missing per **principle-model-the-domain**. Boring code stays when the shape is already clear and local. The reshape must delete branches or invalid states, not add indirection.
- 3. Name the target shape. State what the module layout, types, and call graph should be if built today (**principle-foundational-thinking**, **principle-redesign-from-first-principles**). If the target crosses a function boundary, run the **architect** skill for the shape before the move.
- 4. Subtract before you add. Delete dead code, collapse one-caller wrappers, drop redundant validators, and remove orphan references before introducing the new shape (**principle-subtract-before-you-add**). The smallest change that reaches the target shape ships (**principle-laziness-protocol**). A speculative cleanup that "might help" gets reverted.
--5. Move in small behavior-preserving steps, each keeping the pin green. For API reshapes, migrate every caller and delete the old API in the same wave (**principle-migrate-callers-then-delete-legacy-apis**). No compatibility shims, no parallel old-and-new paths. Spot-check every rename against the actual files. Renames silently miss usages in strings, prose, and back-references. Delegate the mechanical edits to a subagent using your configured refactoring model (default `claude-opus-5-5-xhigh-fast`) with a specific scope (file paths, the names being moved, the behavior to hold). Pick each subagent's reasoning level for the job, per the Subagents section.
--6. Prove behavior is unchanged on the real artifact, not "it compiles" (**principle-prove-it-works**). For larger reshapes, run an equivalence check: a script that diffs old-vs-new outputs, a recorded baseline replayed against the new code, or a smoke run on the matching surface via the relevant control skill.
-+5. Move in small steps with the baseline check after each. For API changes [migrate callers](../../principle-migrate-callers/SKILL.md), including configuration, documentation and dynamic references.
-+6. Prove behavior is unchanged on the real artifact, not "it compiles" (**principle-prove-it-works**). For larger reshapes, run an equivalence check: a script that diffs old-vs-new outputs, a recorded baseline replayed against the new code, or a smoke run on the matching surface via the target application.
- 7. Confirm the change is worth keeping. The success measure is reduced reader load (**principle-minimize-reader-load**). If the diff does not lower reader load somewhere, revert it.
--8. Rebase into small ordered commits. A subtraction commit, then the reshape, then any follow-on cleanup. Shape them with the **sequence-verifiable-units** principle skill, so each behavior-preserving slice stays green before the next. Run **Opening a PR**.
- 
- **Reply:** the structure that changed, the pin you held it against, the equivalence proof, the reader-load delta, what shipped and what got reverted. No new behavior.
---- a/skills/poteto-mode/playbooks/runtime-forensics.md
-+++ b/skills/poteto-mode/playbooks/runtime-forensics.md
-@@ -1,10 +1,10 @@
--### Runtime forensics
-+# Runtime forensics
- 
- **You own the diagnosis. Instrument the live process, don't theorize from source.** The deliverable is a cited diagnosis, not a fix.
- 
--1. Capture the live signal on the matching surface via the control skill: a CPU profile for a spinning process, a heap snapshot for a leak, a CDP trace for a visual glitch. A real artifact, not a guess.
--2. Reduce the artifact to the smoking gun: the function on the hot path, the retainer chain from the leaked object to a GC root, the loop firing without input. Parse large artifacts in a subagent (the **guard-the-context-window** principle skill), keep the reduced finding in the main thread. Pick each subagent's reasoning level for the job, per the Subagents section.
--3. Prove the mechanism before believing it. Inject instrumentation via CDP eval on the running process, or hotfix the live code without reloading, to confirm the hypothesis cheaply.
-+1. Capture the live signal on the matching surface via the application driver: a CPU profile for a spinning process, a heap snapshot for a leak, a CDP trace for a visual glitch. A real artifact, not a guess.
-+2. Reduce the artifact to the smoking gun: the function on the hot path, the retainer chain from the leaked object to a GC root, the loop firing without input. Reduce large artifacts with a local query (the **guard-the-context-window** principle skill), keep the reduced finding in the main thread.
-+3. Prove the mechanism before believing it. Use a reversible probe on an isolated development instance. Do not modify the production process.
- 4. Map the finding back to source: file, symbol, the line that allocates or schedules.
- 5. Throughput checkpoint stays one line: `throughput checkpoint: n/a, read-only forensics`.
- 
 --- a/skills/poteto-mode/playbooks/shipping.md
 +++ b/skills/poteto-mode/playbooks/shipping.md
 @@ -1,12 +1,9 @@
@@ -1185,216 +656,67 @@
 +For review feedback, reproduce the issue on the current revision. Record fixed, disproved or deferred with evidence. Do not edit solely to appease a bot.
 +After a new push, re-evaluate approvals, checks and dependencies. A previous green head is not evidence about its replacement.
 +Verify the actual destination and merged result before retiring a branch. Preserve dependent branches, unique local changes and resources of uncertain ownership.
---- a/skills/poteto-mode/playbooks/trace-forensics.md
-+++ b/skills/poteto-mode/playbooks/trace-forensics.md
-@@ -1,10 +1,10 @@
--### Trace forensics
-+# Trace forensics
- 
- **You own the diagnosis from the artifact.**
- 
- Distinct from **Runtime forensics**, which instruments the live process. Here the capture already exists. The artifact is a fixed dataset, read it, don't re-run it. Keep tooling generic: a DevTools or trace parser for cpuprofile and `.json.gz`, a text editor for a spindump, your heap tooling for a heapsnapshot.
- 
--1. Identify the format and load it with the right tool. Parse large artifacts in a subagent (the **principle-guard-the-context-window** skill) and keep the reduced finding in the main thread. Pick each subagent's reasoning level for the job, per the Subagents section.
-+1. Identify the format and load it with the right tool. Reduce large artifacts with a local query (the **principle-guard-the-context-window** skill) and keep the reduced finding in the main thread.
- 2. Transform the raw artifact into a form you can query. Dump the trace or heap snapshot into sqlite, one row per sample, frame, or node. Reach the queryable shape before you read.
- 3. Narrow to the cause. Query for the frames that hold the most time and walk the call tree to the hot path. For a leak, follow the retainer chain from the leaked object to a GC root. For a spindump, find the thread stuck on-CPU or blocked and its wait reason.
- 4. Attribute to source. Map the hot frame to file, symbol, and line via the artifact's own symbols. A frame with no source mapping is not yet a diagnosis. Resolve the symbols, or say plainly the artifact does not carry them.
---- a/skills/poteto-mode/playbooks/visual-parity.md
-+++ b/skills/poteto-mode/playbooks/visual-parity.md
-@@ -1,11 +1,10 @@
--### Visual parity
-+# Visual parity
- 
- **You own pixel-exact equivalence. The baseline is the spec. You do not touch it.** Equivalence is verified by image diff, not by eye.
- 
- 1. Establish the baseline first, before any migration: a visual regression harness that screenshots the current component across its states, plus the target when matching two implementations. No baseline, no parity claim. A blocking prerequisite, not a follow-up.
- 2. Anti-shortcut clauses, stated and held: no harness modifications, no baseline tampering, no component restructuring to make a diff pass. If the baseline looks wrong, stop and ask, don't edit it.
--3. Migrate one component at a time. Parallelize across worktrees, one owner per component (the **separate-before-serializing-shared-state** principle skill). Shared primitives migrate first as a blocking phase.
--4. Verify each component against its baseline via image diff on the matching surface via the control skill. A nonzero diff is a fail. Investigate the pixel delta. `/loop` per component until the diff is zero.
--5. Run **Opening a PR** per component or per safe batch.
-+3. Migrate one component at a time. Parallelize across worktrees, one owner per component (the **isolate-shared-state** principle skill). Shared primitives migrate first as a blocking phase.
-+4. Verify each component against its baseline via image diff on the matching surface via the application driver. A nonzero diff is a fail. Investigate the pixel delta. Repeat after each justified correction. Report unexplained drift rather than rewriting the reference.
- 
- **Reply:** components migrated, the diff result for each, the baseline harness location, what's left.
---- a/skills/principle-encode-lessons-in-structure/SKILL.md
-+++ b/skills/principle-encode-lessons-in-structure/SKILL.md
-@@ -1,11 +1,14 @@
- ---
- name: principle-encode-lessons-in-structure
--description: "Apply when you catch yourself writing the same instruction a second time, or notice a recurring correction. Encode the rule as a lint, metadata flag, runtime check, or script instead of more text."
-+description: Enforce a recurring lesson at the earliest reliable boundary.
- disable-model-invocation: true
- ---
- 
- # Encode Lessons in Structure
- 
-+For a recurring correction, find the earliest boundary that can make it impossible. Prefer a type, schema or automated check to a second instruction.
-+Verify a failing example and a nearby allowed case before adopting a rule.
-+
- If the lesson needs judgment and cannot be encoded, make the instruction more prominent and add an example of the failure mode.
- 
- **Corollary:** If the fix is structural, only use the structural fix. The instruction is the symptom.
---- a/skills/principle-exhaust-the-design-space/SKILL.md
-+++ b/skills/principle-exhaust-the-design-space/SKILL.md
-@@ -1,9 +1,10 @@
- ---
- name: principle-exhaust-the-design-space
--description: "Apply when facing a novel UI interaction or architectural decision with no precedent in the codebase. Build 2-3 competing prototypes and compare side by side before committing."
-+description: Compare alternatives when there is no precedent.
- disable-model-invocation: true
- ---
- 
- # Exhaust the Design Space
- 
--It also applies to product design decisions where user experience depends on feel, not logic.
-+For an unfamiliar decision, build two or three distinct alternatives against the same input. Record how each handles the hardest case and compare them side by side.
-+Discard complexity that buys no observable difference. This also applies to product design decisions where user experience depends on feel, not logic.
---- a/skills/principle-guard-the-context-window/SKILL.md
-+++ b/skills/principle-guard-the-context-window/SKILL.md
-@@ -1,6 +1,6 @@
- ---
- name: principle-guard-the-context-window
--description: "Apply when context is filling up: large outputs, long files, repeated reads, fan-out planning. Route bulk to subagents; keep summaries in the main thread, not raw payloads."
-+description: Reduce bulk artifacts to relevant evidence.
- disable-model-invocation: true
- ---
- 
-@@ -9,4 +9,7 @@
- **Why:** Context overflow degrades reasoning quality, creates compression artifacts, and halts progress.
- 
- **Pattern:**
-+
- - **Size phases and cap scope.** Limit files per phase, set turn budgets, account for mechanism costs.
-+- Query artifacts locally for counts and representative failures. Return source locations, not the entire trace.
-+- Keep a short list of verified facts, open hypotheses and invalidated evidence. Reopen only what a new decision requires.
 --- a/skills/principle-isolate-shared-state/SKILL.md
 +++ b/skills/principle-isolate-shared-state/SKILL.md
-@@ -1,6 +1,6 @@
+@@ -1,5 +1,5 @@
  ---
 -name: principle-separate-before-serializing-shared-state
--description: "Apply when concurrent actors might write to the same file, branch, key, or state object. Eliminate the sharing first; serialize structurally only when one shared writer is a real invariant."
 +name: principle-isolate-shared-state
-+description: Separate writers before adding coordination.
+ description: "Apply when concurrent actors might write to the same file, branch, key, or state object. Eliminate the sharing first; serialize structurally only when one shared writer is a real invariant."
  disable-model-invocation: true
  ---
- 
 --- a/skills/principle-migrate-callers/SKILL.md
 +++ b/skills/principle-migrate-callers/SKILL.md
-@@ -1,14 +1,18 @@
+@@ -1,5 +1,5 @@
  ---
 -name: principle-migrate-callers-then-delete-legacy-apis
--description: "Apply when introducing a new internal API while old callers still exist. Migrate callers and delete the old API in the same wave instead of preserving compatibility layers."
 +name: principle-migrate-callers
-+description: Move all callers and retire the old interface in one change.
+ description: "Apply when introducing a new internal API while old callers still exist. Migrate callers and delete the old API in the same wave instead of preserving compatibility layers."
  disable-model-invocation: true
  ---
- 
- # Migrate Callers Then Delete Legacy APIs
- 
-+Trace imports, dynamic names, configuration, fixtures and documentation. Move callers and remove the old entry point in the same integrated change.
-+Search for old identifiers and exercise each public consumer before claiming completion.
-+
- - Update tests to assert the new contract, and delete tests that only protect pre-refactor implementation details
- 
- **When this applies:**
-+
- - No external users depend on backward compatibility
- - The project can absorb coordinated breaking changes
- - The new API is part of a simplification or refactor initiative
---- a/skills/principle-outcome-oriented-execution/SKILL.md
-+++ b/skills/principle-outcome-oriented-execution/SKILL.md
-@@ -1,6 +1,6 @@
- ---
- name: principle-outcome-oriented-execution
--description: "Apply during planned rewrites and migrations with explicit phase boundaries. Converge on the target architecture; don't preserve smooth intermediate states with throwaway compatibility code."
-+description: Work toward the final design rather than temporary compatibility.
- disable-model-invocation: true
- ---
- 
-@@ -11,10 +11,12 @@
- **Why:** Keeping every intermediate step fully stable often creates temporary compatibility code that becomes long-lived debt. Converge on the target architecture and prove correctness at explicit verification boundaries.
- 
- **Core rule:**
-+
- - Prioritize end-state integrity over transitional stability
- - Intermediate breakage is acceptable when it is planned, scoped, and reversible
- 
- **Guardrails:**
-+
- - Use this for planned rewrites and migrations with explicit phase boundaries
- - Declare where temporary breakage is acceptable
- - Keep high-signal checks for actively touched areas while migrating
 --- a/skills/principle-test-behavior/SKILL.md
 +++ b/skills/principle-test-behavior/SKILL.md
-@@ -1,6 +1,6 @@
+@@ -1,5 +1,5 @@
  ---
 -name: principle-test-behavior-not-implementation
--description: "Apply when you write, change, or keep a test. Assert what the code's users can observe, so that the test fails when that behavior breaks and keeps passing when only the internals change."
 +name: principle-test-behavior
-+description: Check public effects, not private call order.
+ description: "Apply when you write, change, or keep a test. Assert what the code's users can observe, so that the test fails when that behavior breaks and keeps passing when only the internals change."
  disable-model-invocation: true
  ---
- 
 --- a/skills/recall/SKILL.md
 +++ b/skills/recall/SKILL.md
-@@ -1,35 +1,24 @@
- ---
- name: recall
--description: "Reconstruct your recent working context from your own chat history, live state, and the shared record (user reports, prior fixes, incidents), then hand back a tight current-state brief. Use for 'recall my work on X', 'catch me up', 'what have I been working on', 'where did I leave off', before starting or resuming work."
-+description: Reconstruct recent work from permitted chats, live state, and the shared record before starting or resuming work.
- disable-model-invocation: true
- ---
+@@ -12,14 +12,14 @@
  
- # Recall
+ Your context lives in two records. Your own chat history holds what you did and decided. The shared record holds everything that happened around the same code under other names: the symptoms users keep reporting, the fixes that shipped and got reverted, the errors still firing in prod. That second record lives in source control, the issue tracker, chat and issue channels, long-form docs, and error tracking. A feature with a long bug tail keeps most of its story there, so don't reconstruct it from your transcripts alone.
  
--**Before you start or resume work, you rebuild the user's recent working context and hand back a tight capsule of where things stand now and what to do next.**
-+Rebuild the working context and return a short brief of where things stand and what to do next.
- 
--Keep it tight and on-topic. Read only what the in-scope threads need, then stop.
--
--Your context lives in two records. Your own chat history holds what you did and decided. The shared record holds everything that happened around the same code under other names: the symptoms users keep reporting, the fixes that shipped and got reverted, the errors still firing in prod. That second record lives in source control, the issue tracker, chat and issue channels, long-form docs, and error tracking. A feature with a long bug tail keeps most of its story there, so don't reconstruct it from your transcripts alone.
--
 -Transcripts live at `~/.cursor/projects/<slug>/agent-transcripts/<uuid>/<uuid>.jsonl`, where `<slug>` is the workspace path with the leading slash dropped and each "/" turned into "-" (so `/Users/you/proj` becomes `Users-you-proj`). Every line is one chat message.
--
++Use authorized FreeHand session history for the scoped workspace. If unavailable, say which evidence could not be checked.
+ 
 -1. Classify, then route. One specific prior chat to resume is the `session-pickup` playbook, not this. Turning habits into a durable skill is `automate-me`. A human-readable summary of your work is a different task. Recall loads working context across recent chats before you act. If the user already gave you a full state capsule (paths, branch, the change), use it and skip the mining.
--2. Lock the scope before searching. Pin the window ("recent" is a real range, default the last 7 days), the topic if named, and the workspace (default the active one. Never read another project's transcripts without being asked). State the scope back. Never quietly turn "all" into "recent N".
++1. Classify, then route. Resuming one specific session is not this workflow. Turning habits into a durable skill is `automate-me`. A human-readable summary of your work is a different task. Recall loads working context across recent chats before you act. If the user already gave you a full state capsule (paths, branch, the change), use it and skip the mining.
+ 2. Lock the scope before searching. Pin the window ("recent" is a real range, default the last 7 days), the topic if named, and the workspace (default the active one. Never read another project's transcripts without being asked). State the scope back. Never quietly turn "all" into "recent N".
 -3. Fan out across your chat history. Spawn parallel subagents on a fast, cheap model, each taking a slice of the corpus. Tell every subagent to order candidates by real modification time (`ls -t`) and never by UUID name, grep the topic first and then read only the matching chats and only their relevant regions, and skip the current chat plus obvious noise (subagent, eval, and test chats). Each returns the same schema, one block per chat: topic, the user's goal, decisions, open threads, struggles and corrections, and artifacts (PRs, tickets, branches), each citing the chat UUID. For one or two chats, skip the fan-out and search directly. The raw transcripts stay in the subagents. The main thread gets only their findings. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill.
 -4. Sweep the shared record whenever the topic names a feature, file, subsystem, area, or bug. This is the default, not a judgment call, and "my work on X" does not exempt it. Spawn one investigator subagent per source, in agent mode because readonly strips MCP access, and ask each "what's the current state, what's been tried and didn't hold, and what are users still reporting". Run them in parallel with the chat-history mining. Null results are findings. Skip an unavailable MCP and say so. Fold what comes back into the brief. Skip this step only for pure activity recall with no named target ("what did I do this week"), where your own history and live state are the entire answer.
 -5. Verify against live state. Take the PRs, branches, and tickets that the mining and the sweep surfaced and check them with `git` and `gh`. When the answer hinges on what an agent actually did (the tools it ran, files it read, errors it hit), read the full transcript, not just a trimmed local copy.
 -6. Write the brief to the contract below. Group by thread. Stay on the named topic.
-+1. Classify the request. This is cross-thread context recovery, not replaying one named session, encoding a habit, or writing a progress report. If the user supplied a complete capsule, use it instead of mining chats.
-+2. Lock the scope before looking. Name the topic, workspace (the active one by default), and window (the last seven days by default when asked for recent work). Do not silently narrow “all” to a recent sample. Never read other projects' transcripts unless asked.
-+3. Search authorized FreeHand history if available. Order candidates by actual activity time, not ID. Search the topic first, then read only matching regions. Skip the active session and obvious worker, test, or evaluation noise. For a large set use independent workers if available. Ask each for a session ID and the goal, decisions, unresolved issues, corrections, and artifacts. Keep raw transcripts out of the brief. If a claim depends on exactly what happened, inspect the relevant original event and result rather than trusting its summary.
-+4. For a named feature, file, system, area, or bug, also check the shared record even if the user says “my work”: source control, PRs and issues, relevant chat and docs, and error tracking the user has made accessible. Look for current state, failed or reverted fixes, and continuing reports. Run both searches in parallel when available. Say which relevant sources were checked and empty or unavailable. Skip the shared sweep only for pure activity recall with no named target.
-+5. Check surfaced revisions, branches, PRs, and tickets against current state where permitted. Distinguish intent, attempts, and effects confirmed by actual artifacts. Reconcile conflicts using current artifacts and the latest explicit direction. If asked only to recall, do not resume the work.
++3. Fan out across your chat history. When supported and permitted, use independent workers for larger corpora. Otherwise search the scoped history directly. Tell every subagent to order candidates by real modification time and never by session ID, grep the topic first and then read only the matching chats and only their relevant regions, and skip the current chat plus obvious noise (subagent, eval, and test chats). Each returns the same schema, one block per chat: topic, the user's goal, decisions, open threads, struggles and corrections, and artifacts (PRs, tickets, branches), each citing the session ID. For one or two chats, skip the fan-out and search directly. The raw transcripts stay in the subagents. The main thread gets only their findings.
++4. Sweep the shared record whenever the topic names a feature, file, subsystem, area, or bug. This is the default, not a judgment call, and "my work on X" does not exempt it. Check only permitted sources. When delegation is available, ask each investigator "what's the current state, what's been tried and didn't hold, and what are users still reporting". Run them in parallel with the chat-history mining. Null results are findings. Skip an unavailable MCP and say so. Fold what comes back into the brief. Skip this step only for pure activity recall with no named target ("what did I do this week"), where your own history and live state are the entire answer.
++5. Verify against live state. Take the PRs, branches, and tickets that the mining and the sweep surfaced and check them with `git` and `gh`. When the answer hinges on what an agent actually did (the tools it ran, files it read, errors it hit), read the original scoped events, not just a summary.
++6. Write the brief to the contract below. Group by thread. Stay on the named topic. Do not resume execution if the user asked only to recall.
  
  ## Output contract
  
--Lead with the capsule, then the thread status, then the problems, then the next move. Deeper detail goes below or gets cut.
-+- **Capsule.** At most five bullets on the goal and current state.
-+- **Threads.** One line per thread tagged `[merged #N]`, `[open PR #N]`, `[in flight <branch>]`, `[verified, uncommitted]`, `[reverted #N]`, or `[planned, not started]`.
-+- **Problems.** At most five recurring symptoms or failed fixes.
-+- **Next move.** The single most useful concrete action.
+@@ -30,6 +30,6 @@
+ - **Problems.** At most 5, the recurring ones. Include the symptoms users keep reporting and any fix that shipped and was reverted, so the next attempt starts where the last one failed.
+ - **Next move.** The single most useful next action, concrete.
  
--- **Capsule.** At most 5 bullets. What this work is and where it stands overall.
--- **Threads.** One line each, prefixed with exactly one status tag: `[merged #N]`, `[open PR #N]`, `[in flight <branch>]`, `[verified, uncommitted]`, `[reverted #N]`, or `[planned, not started]`. A thread with no tag is not done yet, so tag it.
--- **Problems.** At most 5, the recurring ones. Include the symptoms users keep reporting and any fix that shipped and was reverted, so the next attempt starts where the last one failed.
--- **Next move.** The single most useful next action, concrete.
--
 -An adjacent feature or ticket stays out unless it blocks this one. When the capsule and thread lines outgrow a screen, cut detail before you cut threads. Write the brief through the **unslop** skill, cite chat findings by UUID and shared-record findings by their source (PR #, ticket ID, chat permalink, error-tracker issue), and sanitize private context before any public output.
--
--**Reply:** the brief, to the contract above.
-+Cite chats by session ID and shared findings by PR, ticket, permalink, or error-tracker issue. Keep adjacent work out unless it blocks the named topic. Apply [unslop](../unslop/SKILL.md) and remove private context before sharing.
++An adjacent feature or ticket stays out unless it blocks this one. When the capsule and thread lines outgrow a screen, cut detail before you cut threads. Write the brief through the **unslop** skill, cite chat findings by session ID and shared-record findings by their source (PR #, ticket ID, chat permalink, error-tracker issue), and sanitize private context before any public output.
+ 
+ **Reply:** the brief, to the contract above.
 --- a/skills/reflect/SKILL.md
 +++ b/skills/reflect/SKILL.md
-@@ -1,17 +1,11 @@
- ---
- name: reflect
--description: Mine the active transcript for durable learnings and route each to a concrete edit on an existing skill. Use when the user says reflect.
-+description: Identify durable lessons and propose targeted updates to existing guidance.
- disable-model-invocation: true
- ---
+@@ -6,12 +6,6 @@
  
  # Reflect
  
@@ -1410,41 +732,9 @@
 +Look for explicit corrections, recurring workarounds and unrecorded constraints in the current task. Separate reusable preference from project-specific fact and temporary state.
 +Read the relevant skill and nearby references. Prefer one edit at the point of decision over a new general rule. Test the proposed wording against a positive trigger and a plausible non-trigger.
 +Return the evidence, proposed change and scope. Modify an owned source only with permission, never a cached copy. Use [memory maintenance](../memory-maintenance/SKILL.md) for approved memory changes.
---- a/skills/reframe/SKILL.md
-+++ b/skills/reframe/SKILL.md
-@@ -1,8 +1,10 @@
- ---
- name: reframe
--description: "Teach the expert words for what the operator is building, borrow words from neighboring fields that solved the same problem, then rewrite their description with them. Use for /reframe."
-+description: Translate an ambiguous problem into the field's terminology.
- disable-model-invocation: true
- ---
-+
-+# Reframe
- 
- Teach the operator the expert words for what they are building. Start from their own files, code and description, not a summary.
- 
---- a/skills/sharpen/SKILL.md
-+++ b/skills/sharpen/SKILL.md
-@@ -1,8 +1,10 @@
- ---
- name: sharpen
--description: "Make a task deeper, not bigger, then rewrite the prompt. Use for /sharpen."
-+description: Deepen a prompt without widening its scope.
- disable-model-invocation: true
- ---
-+
-+# Sharpen
- 
- I want a deeper version of this task, not a bigger one. Before rewriting it, do four things:
- 
 --- a/skills/show-me-your-work/SKILL.md
 +++ b/skills/show-me-your-work/SKILL.md
-@@ -1,82 +1,18 @@
- ---
- name: show-me-your-work
--description: "Keep a reviewable decision trail for long-running or unattended work: a TSV log with one row per decision (what, why, evidence, result). Local by default; commit it when a reviewer needs the trail to trust the result. Use for /show-me-your-work, autonomous or multi-phase runs, or work a human reviews after stepping away."
-+description: Record decisions and evidence for a long or unattended task.
+@@ -4,79 +4,15 @@
  disable-model-invocation: true
  ---
  
@@ -1470,15 +760,15 @@
 -
 -An example, plain-spoken so a reviewer reads it at a glance.
 -
--```
++```text
++id | revision | claim | command or artifact | observation | verdict | next check
+ ```
 -ts	phase	decision	why	evidence	result
 -2026-05-24T09:02:00Z	frame	counted the work first, about 100 components and roughly 75 hours	wanted to know the size before starting a long run	commit 3a9f1c2	found 5 things to sort out before starting
 -2026-05-24T09:40:00Z	harness	took screenshots of the old version before changing anything	so we can compare old against new and catch any visual change	scripts/snapshot.sh, baseline/	saved 120 reference screenshots
 -2026-05-24T11:15:00Z	widget	moved the widget styles over without changing how it looks	keep the change small and the result identical	commit 7c21e0a, pixel-diff 0	looks identical, tests pass
 -2026-05-24T12:30:00Z	widget	threw out a helper's work because its screenshots were blank	checked the real files instead of trusting its summary	worktree reset	reverted, tightened the instructions for next time
-+```text
-+id | revision | claim | command or artifact | observation | verdict | next check
- ```
+-```
  
 -## Logging a row
 -
@@ -1534,189 +824,48 @@
 +At handoff, audit each success claim against a readable artifact and current revision. Summarize verified outcomes, open gaps and where to resume.
 --- a/skills/statechart/SKILL.md
 +++ b/skills/statechart/SKILL.md
-@@ -1,138 +1,58 @@
- ---
- name: statechart
--description: "Check a TLA+ model with TLC or a Lean 4 proof and draw it as Mermaid. Report shortest bug paths for TLA+, and plain-English lemma graphs, proof trees, gaps, failing steps, native code, and custom axioms for Lean 4. Use for /statechart."
-+description: Interpret verified transitions and counterexamples as an accessible state diagram.
- disable-model-invocation: true
- ---
+@@ -10,14 +10,18 @@
  
- # Statechart
- 
--Draw how a TLA+ system moves between states or how a Lean 4 proof works, in the operator's words.
-+Start from the checked artifact and exact configuration, not a hand-drawn summary.
-+Resolve this `SKILL.md` to its canonical file in the bundle checkout before opening the [gate example](../create-formal-verification-skill/references/gate/README.md).
-+That bundled example is a reference for one schema, never the target's evidence.
- 
--## Run
-+## A successful run
+ ## Run
  
 -`scripts/statechart` runs `scripts/statechart.ts` with Node 22.18 to 22.x, Node 23.6 or later, Bun 1.1.5 or later, or Deno 2.0 or later. On native Windows, run `node --disable-warning=ExperimentalWarning <skill dir>/scripts/statechart.ts` with Node 22.18 to 22.x, or Node 23.6 or later. The first positional argument picks TLA+ or Lean 4 mode. `--out DIR` must be new or empty in both modes.
-+Read the initial condition, named actions, terminal states and fairness assumptions. Request an action-labeled graph from TLC with the same bounds as the check.
-+Map fingerprints to distinct states before rendering, preserve direction and action labels, and explain any omitted stuttering or projection. Keep a mapping to the full state when abbreviating.
-+For a large graph, show a focused projection and name the collapsed distinctions. Do not equate the number of labels with the number of reachable states.
-+Validate Mermaid syntax, render with Pele, then compare the graph to the underlying edges. Confirm the SVG is legible at its intended size. Syntax validity alone is not a semantic check.
++Use the pinned upstream statechart runner linked below; FreeHand does not bundle its proof extractor. Resolve the runner from a trusted upstream checkout and use a scratch output directory. Elaborate only trusted project code. If the pinned toolchain is unavailable, report the missing chart evidence rather than treating the project proof pass as a chart.
  
--### TLA+ models
-+## A failure or incomplete run
++The [bundled publication gate](../create-formal-verification-skill/references/gate/README.md) illustrates a model and a separate Lean proof, not evidence about the target.
++
++`scripts/statechart` in the [pinned upstream skill](https://github.com/cursor/plugins/tree/6e5454d3122958dd6a90e7299668a37cf2440ec3/pstack/skills/statechart) runs `scripts/statechart.ts` with Node 22.18 to 22.x, Node 23.6 or later, Bun 1.1.5 or later, or Deno 2.0 or later. On native Windows, run `node --disable-warning=ExperimentalWarning <pstack-statechart-dir>/scripts/statechart.ts` with Node 22.18 to 22.x, or Node 23.6 or later. The first positional argument picks TLA+ or Lean 4 mode. `--out DIR` must be new or empty in both modes.
++
+ ### TLA+ models
  
--Work in a scratch folder outside the repo, write a TLA+ spec and its config, and run:
-+Preserve the original trace and exit status. Walk from the initial state to the first offending step. For liveness include the cycle and fairness conditions.
-+Translate each step into an actor, operation and changed value. Replay it against code, separating impossible model moves from actual defects. Do not claim a shortest path without evidence.
-+Never display an old passing chart as the result of a failed check. For Lean, show assumptions, cases and the conclusion rather than inventing reachable states from a proof.
-+
-+## Lean proof audit
-+
-+Use the [upstream pstack statechart runner](https://github.com/cursor/plugins/tree/main/pstack/skills/statechart) from a trusted checkout for theorem-specific extraction.
-+This bundle's publication gate does not implement that extractor, and an ordinary Lean success is not a substitute.
-+Use the runner's documented toolchain pin and a new or empty scratch output directory.
-+For a Lake package, copy the package into scratch first because elaboration can write project artifacts.
-+Only elaborate trusted project code, and use the project's standalone verification gate independently of the chart.
+ Work in a scratch folder outside the repo, write a TLA+ spec and its config, and run:
  
  ```sh
 -<skill dir>/scripts/statechart SPEC.tla [--config FILE] [--view FILE] [--out DIR]
-+/path/to/pstack/skills/statechart/scripts/statechart FILE.lean THEOREM --out NEW_DIR
++<pstack-statechart-dir>/scripts/statechart SPEC.tla [--config FILE] [--view FILE] [--out DIR]
  ```
  
--The first TLA+ run installs TLC and Java with mise and needs network access. `--tactics` applies only to `.lean` files and exits 2 on `.tla` inputs.
-+Use an exact declaration name or unique dotted suffix.
-+Use optional `--view FILE` for plain-English titles, lemma labels, groups, branches and edge labels.
-+Keep raw tactics out of chart boxes by default; use `--tactics` for an explicit diagnostic drill-down.
+ The first TLA+ run installs TLC and Java with mise and needs network access. `--tactics` applies only to `.lean` files and exits 2 on `.tla` inputs.
+@@ -27,7 +31,7 @@
+ Run against a `.lean` file pinned to Lean `v4.34.1`, or a standalone `.lean` file with no `lean-toolchain`:
  
--### Lean 4 proofs
-+- Read `lemmas.mmd` as the target's dependency graph. Edges mean “uses,” not chronological steps. Distinguish edges through definitions from direct dependencies. Keep the shortest paths to unproven dependencies and disclose truncation.
-+- If produced, use `proof.mmd` for the tactic proof tree. Show claims, new hypotheses, dependencies and branch outcomes. Distinguish proven branches, `sorry`, failing steps, open goals and dependencies on a gap.
-+- Use `report.md` and `facts.json` to corroborate the verdict, full axiom list, hypotheses, tactics and target-scoped diagnostics. Report custom axioms and unchecked native computation such as `native_decide` separately from logical gaps.
-+- Never hide the target, custom axioms, native computation or nodes with or depending on findings. A view can hide clean supporting lemmas only. Preserve their transitive edges and report what was hidden.
- 
--Run against a `.lean` file pinned to Lean `v4.34.1`, or a standalone `.lean` file with no `lean-toolchain`:
--
--```sh
+ ```sh
 -<skill dir>/scripts/statechart FILE.lean THEOREM [--view FILE] [--tactics] [--out DIR]
--```
--
--- `THEOREM` takes a full declaration name or a unique dotted suffix in `FILE.lean`. Unsafe declarations and non-theorem definitions exit 2.
--- Point `--out` at a scratch folder outside the repo so charts stay out of your checkout. Without `--out`, output goes to `<short-theorem>-proof` beside `FILE.lean`.
--- `--view FILE` applies a plain-English view module to `lemmas.mmd` and `proof.mmd`.
--- `--tactics` shows raw Lean tactic lines inside `proof.mmd` boxes.
--- `--config` applies only to TLA+ specs and exits 2 on `.lean` inputs.
--- Toolchain lookup checks `LEAN_SYSROOT`, then `lean` and `lake` on `PATH` from the package root, then a pinned `mise` `http:lean` install for `v4.34.1`. Every resolved binary must report `v4.34.1`. Any other pin or version exits 2.
--- Runs on a Lake package call `lake setup-file` in place. `lake setup-file` writes the gitignored `.lake/` folder and may create `lake-manifest.json` when the package has none. Copy the Lake package into a temporary folder first so `.lake/` stays out of your checkout.
--
--## TLA+ workflow
--
--### Write the spec
--
--- Write each rule the operator agrees to as an `INVARIANT`. A rule can check a screen, a result, a stored value, or a message. Add any variable a rule needs, and never weaken a rule to make it hold.
--- Write `Next` as a disjunction of actions, such as `YouPressPlay \/ YouPressStop`. Otherwise TLC names every step `Next`.
--- A state with no step out breaks `NoDeadlock`, even when it is a valid end state. If an `INVARIANT` or `PROPERTY` already uses `NoDeadlock`, the rule name is `CHECK_DEADLOCK`. Add a no-op end-state action to `Next`, such as `Done == phase \in {"paid", "failed"} /\ UNCHANGED vars`, and label it in `step()`.
--
--### Pick the TLA+ chart
--
--Put the operator's state labels, arrow labels, phases, colors, and title in a `--view FILE` module. Its `state(vars)` export picks the chart shape:
--
--- A string draws a flat chart: `export const state = (v) => (v.paid ? "Paid" : "Paying");`
--- An array draws parent states: `export const state = (v) => v.main.split(".");`
--- An object draws one parallel region per key: `export const state = (v) => ({ Playback: v.playback, Volume: v.volume });`
--
--Label states with what the operator sees or cares about, such as "Paying" or "Lease held, write pending", without variable names. In `vars`, a TLA+ sequence is an object keyed from 1, so `v.pc[1]` is `pc[1]`. A set is an array.
--
--Export `step(action, from, to)` to label arrows from the TLC action name and the before and after `vars`. Write what the operator sees happen, such as "you press play" or "the connect fails", without code or TLA+ action names. Give two actions the same label when they produce the same chart transition so they share one arrow.
--
--When a step requires a condition, append it in brackets in the operator's words, such as `you press play [while the file loads]`. In a regions chart, omit brackets for other regions. The command adds other-region conditions automatically, such as `[when Offline]`, and custom brackets overwrite them. When an unlabeled value decides the target state, name the outcome in the label, such as "the roster read fails".
--
--The view can also export three optional properties:
--
--- `group(vars)` returns a phase name. A chart state gets no color when its model states belong to different groups.
--- `colors` maps each group name to `blue`, `orange`, `purple`, `yellow`, `teal`, `tan`, or `pink`.
--- `title` sets the chart heading.
--
--Make `state()`, `group()`, and `step()` depend only on their arguments. The command calls `state()` and `group()` at most once per model state, calls `step()` at most once per step, and reuses those answers for both the chart and `report.md`.
--
--The chart omits steps that stay inside one state label. Split a label when the operator must see such a step.
--
--Aim for 20 arrows or fewer. First coarsen `state()` labels. Merge values that behave alike, and drop details the operator does not need, such as an in-flight call whose return changes nothing. Keep every bug-path state and every mark. Never turn a `breaks` state into `mayBreak` or merge states that break different rules. If the chart is still too busy, return `null` from `step()` for unneeded steps, such as a universal reset or a duplicate arrow. When you hide steps, follow four rules:
--
--- Keep every chart state reachable by arrows from a start state.
--- Keep at least one outgoing arrow from every chart state that can step in the model.
--- Hide all steps behind an arrow, or none of them, so you do not narrow its condition.
--- List the hidden steps in the hand-off.
--
--### Read the TLA+ report
--
--- A state gets `breaks` when every model state behind it breaks a rule, and `mayBreak` when only some do. The Legend lists broken rules per mark and merges multiple rules onto one mark, so state in the hand-off which state breaks which rule. In a regions chart, a state gets a mark when every combination of region states that includes it can break a rule. When a combination can break a rule and none of its states has a mark, every state in that combination gets a mark.
--- TLC explores past broken states, so the chart includes post-bug states and an unbounded model can run forever. Keep constants small or add a `CONSTRAINT`.
--- With `VIEW` or `SYMMETRY`, TLC collapses equivalent states into one representative. An arrow can point to that representative instead of the state the step reached, and `report.md` notes when it does.
--- TLC checks rules on states past a `CONSTRAINT` or `ACTION_CONSTRAINT`, but does not explore them or check them for deadlock. The chart draws a past-bound state only when a shortest bug path ends there, and `report.md` gives that path. TLC also checks rules after steps excluded by `ACTION_CONSTRAINT`, even when another path reaches the next state. The chart draws an excluded step only when a shortest bug path ends with it.
--- The command runs TLC with one worker on the config as written. When a rule breaks, it drops that rule and reruns TLC until no rule breaks. Reruns after the first break stop at 100,000 distinct states. If a rerun hits that cap or stops on an error, `report.md` lists skipped rules under "Rules not checked" and the chart leaves them unmarked. Those rules may hold or break. Remove broken rules from the config or shrink the model to check them. Because the cap module changes TLC's variable order, a `PROPERTY` rerun can return a different counterexample.
--- `tlc.out` holds TLC's output on the config as written. When the chart omits a broken rule's bug path, `tlc-RULE.out` holds the output of the run that found it. When Java runs with `-XX:+UseParallelGC` and TLC repeats its first warning, `tlc.out` records that warning once because TLC omits the duplicate from `-tool` output.
--
--## Lean 4 workflow
--
--One run elaborates `FILE.lean` once and writes up to four files into `--out`:
--
--- `lemmas.mmd` draws the theorem dependency `flowchart TD`, capped at 60 nodes. Each lemma leads with its docstring summary, clipped on word or clause boundaries, above its short name, and the legend notes `Arrows mean uses`. Solid edges cross compiler auxiliaries only. Dotted `via def` edges cross user definitions, opaques, or inductives. Thick edges trace shortest unproven paths.
--- `proof.mmd` draws the proof tree `flowchart TD` when the theorem has tactic steps, capped at 40 blocks. Boxes omit type and binder preambles and strip repeated parent prefixes like `mp.` from nested splits. They translate the standard Lean case tags `mp`, `mpr`, `inl`, `inr`, `zero`, `succ`, `nil`, `cons`, `true`, and `false` into plain English. Without `--tactics`, boxes omit raw tactic scripts and show claims, new local assumptions, invoked lemmas, and outcomes: `Proven`, `Unproven gap (sorry)`, `Failing step`, `Open goal`, or `Depends on unproven gap`.
--- `report.md` lists the audit verdict, shortest unproven paths, full axiom list, untruncated hypotheses, goals, and tactic scripts per block, lemma statements, and Lean diagnostics scoped to the target theorem.
--- `facts.json` stores `format: 1` JSON from `scripts/lean/Extract.lean`.
--
--### Write a Lean 4 view
--
--Put plain-English titles, claim summaries, group names, and branch descriptions in a `--view FILE` module:
--
--- `title` is a string or `{ lemmas?: string, proof?: string }`.
--- `lemma(info)` returns a plain-English string, `{ label, group?, hide? }`, `null` to hide a clean supporting lemma, or `undefined`.
--- `group(info)` returns a plain-English subgraph title to replace raw module names, `null`, or `undefined`.
--- `branch(info)` returns a plain-English string or `{ label, detail? }` for a proof-tree node. `info` carries stable `id` values like `"root"` and `"root.0"`, plus `goal`, `newHyps`, `tactics`, `lemmas`, `status`, `caseTag`, `rawCaseTag`, `depth`, `isRoot`, `isLeaf`, and `times`. When `times > 1` folds branches with different goals, `info.goal` is `""` and `info.newHyps` is empty.
--- `caseLabel(tag, info)` returns a plain-English edge label for a split branch, or `undefined`.
--
--The compiler enforces three soundness rules:
--
--- A view can never hide the target theorem, any node with `sorry` or a failing step, any custom axiom, any native computation node, or any lemma that depends on an unproven gap or axiom. If a view tries to hide one, the command exits 2.
--- A view can never change trust classes or turn an unproven branch green. Status classes, red or amber shapes, thick edges, and trust badges always come from Lean facts.
--- When a view hides a clean supporting lemma, the compiler bridges transitive dependency edges across it, preserves all axioms so `checkAxioms` still agrees with `Lean.collectAxioms`, and records the hidden count in the chart legend and `report.md`.
--
--### Exit codes and trust boundary
--
--- Exit `0` means a closed proof that uses at most `propext`, `Classical.choice`, and `Quot.sound`.
--- Exit `1` means an audit finding: `sorry`, a failing step in the target theorem, an open goal, unchecked native code such as `native_decide` or `Lean.ofReduceBool`, or a custom axiom.
--- Exit `2` means invalid arguments, a bad `--view` export or soundness violation, an unsupported Lean pin, a `module`-header file, a missing or ambiguous theorem, or a `checkAxioms` or `checkTree` invariant failure.
--- Exit `130` or `143` means `SIGINT` or `SIGTERM` stopped the run, killed the worker process group, and wrote nothing.
--
--Tactic extraction elaborates package code, so Lean charts explain proofs and do not replace a standalone build or axiom verification gate.
--
--## Show the chart
--
--Show `chart.mmd` for TLA+, or `lemmas.mmd` first with `proof.mmd` as an optional drill-down for Lean 4, as `mermaid` code blocks.
--
--For TLA+, the chart budget is 500 states counted by TLC on the config as written. Above 500 states, the command draws only bug paths and writes no `chart.mmd` when no rule breaks. It still checks each rule, and `report.md` gives the state count and each bug path. Shrink the model to draw the whole graph.
--
++<pstack-statechart-dir>/scripts/statechart FILE.lean THEOREM [--view FILE] [--tactics] [--out DIR]
+ ```
+ 
+ - `THEOREM` takes a full declaration name or a unique dotted suffix in `FILE.lean`. Unsafe declarations and non-theorem definitions exit 2.
+@@ -126,7 +130,7 @@
+ 
+ For TLA+, the chart budget is 500 states counted by TLC on the config as written. Above 500 states, the command draws only bug paths and writes no `chart.mmd` when no rule breaks. It still checks each rule, and `report.md` gives the state count and each bug path. Shrink the model to draw the whole graph.
+ 
 -Render charts with Pele per `references/render.md` when the operator asks for an image or a chart is too large to read as text. Do not use another renderer unless the operator asks for it.
-+For Lean, upstream exit 0 covers a closed proof with at most `propext`, `Classical.choice` and `Quot.sound`.
-+Exit 1 reports an audit finding. Exit 2 means the run or inputs are invalid; 130 and 143 indicate interruption.
-+Check the report before claiming that a proof was extracted.
++Render charts with Pele per the [upstream rendering guide](https://github.com/cursor/plugins/blob/6e5454d3122958dd6a90e7299668a37cf2440ec3/pstack/skills/statechart/references/render.md) when the operator asks for an image or a chart is too large to read as text. Do not use another renderer unless the operator asks for it.
  
  ## Hand off
  
--Give the operator each chart, its Mermaid text, and the command to regenerate the files into a new `--out` folder.
-+For TLA+, use operator-facing state and transition names. Capture phases and conditions with a view when supported, disclose hidden steps and exploration bounds, and include any rule's numbered shortest counterexample from the checker.
-+Show the chart and regeneration command, and match reported bugs against the actual code rather than treating the model as product evidence.
- 
--- For TLA+, add one line per bug with the rule, the operator's sentence for that rule, and the numbered path from `report.md`. State what the model leaves out and any steps hidden by `--view`.
--- For Lean 4, lead with the plain-English lemma chart `lemmas.mmd` and include `proof.mmd` as an optional drill-down. List each unproven path and the exit verdict from `report.md`, and note any supporting lemmas hidden by `--view`.
--
--When a TLA+ model describes code, replay each bug path against the real code as a test or live repro, one step per action. If a bug does not occur, treat the model as wrong until you prove otherwise.
-+For Lean, show the plain-English lemma graph first and offer the proof tree as a drill-down.
-+Name any unproven paths, custom axioms or unchecked native computation, the audit verdict, hidden supporting lemmas and the exact regeneration command.
-+If the extractor was unavailable, report the specific evidence missing rather than inventing a graph.
 --- a/skills/swarm/SKILL.md
 +++ b/skills/swarm/SKILL.md
-@@ -1,41 +1,18 @@
- ---
- name: swarm
--description: "Fan out N parallel workers, drain them, and return one report. Use for /swarm, 'swarm this', or parallel coverage, races, gauntlets, and exploration."
-+description: Partition independent work and check the integrated result.
+@@ -4,38 +4,15 @@
  disable-model-invocation: true
  ---
  
@@ -1764,121 +913,3 @@
 +Isolate outputs, ports, caches and temporary workspaces. If those cannot be isolated, sequence just the conflicting operations.
 +Aggregate by evidence location, merge duplicate findings, and reproduce disagreements at the same revision. Compare coverage against the original partition, including missing returns.
 +Recheck the combined behavior after shared state changes. Report gaps rather than treating absent reports as clean.
---- a/skills/teach/SKILL.md
-+++ b/skills/teach/SKILL.md
-@@ -1,21 +1,12 @@
- ---
- name: teach
--description: "Explain a body of work plainly so a person actually understands it. Runs the `how` and `why` skills and weaves what they find into one clear explanation. Use for 'teach me this', 'help me really understand X', 'explain this change or subsystem to me'."
-+description: Explain a concept at the learner’s pace and check transfer to a new case.
- disable-model-invocation: true
- ---
- 
- # Teach
- 
--**You explain what a thing is, how it works, and why it's built that way, in one plain account at the person's pace. The goal is that they understand it, not that you change anything.**
-+Establish the learner’s goal and one familiar example. Start with the observable effect, then explain the smallest mechanism that predicts it. Use [how](../how/SKILL.md) for the call path and [why](../why/SKILL.md) for historical choices.
- 
--Teach sits on top of `how` and `why`. Get your bearings on what the work is and what it touches, then run `how` for how it works and `why` for why it's that way. Those are real skill invocations that do their own digging. Blend what they find into one plain explanation, lead with what matters to the person, and go deeper when they ask. Reword freely for teaching, with one exception. Keep `why`'s confidence language intact (its hedges are findings, not style).
--
--1. Decide the few things they should walk away understanding. Choose them from why they're asking (about to change it, reviewing it, debugging it, new to it) and what they already know, both read from the conversation, not quizzed out of them. Skip what they plainly already know. Put the depth where their question is.
--2. Let `how` and `why` do the work, don't redo it. Read the code yourself to get oriented, then run `how` for how it works and `why` for why. Run them in parallel and combine the results. Match the size to the question. Run both for a subsystem, maybe one is enough for a small change.
--3. Start with a plain definition. Name the thing and say what it is in general terms, the way a senior engineer would say it out loud, with its common name if it has one. Then tie it to the case in front of you ("in X, we use this to ...") and build from there: how it works, the deeper reasons, the edge cases. For each part, explain the idea so it clicks: the problem it solves and how it actually works. Walk through what happens as the person does the thing (opens a long chat, scrolls up) when that is what makes it land. Listing functions and constants is reference, not teaching. Don't print framing labels ("the one idea to hold onto", "the thing to walk away with", "the key insight", "at its core", "TL;DR"). Give the smallest complete answer first, a sentence or two, not a dense paragraph, then stop. Add layers when they ask. Never a wall of text.
--4. Keep it a conversation, not a lecture or a performance. Offer to go deeper or move on, and follow their lead. No quizzes. No pacing theater. Don't print "Pause", don't ask them to say it back, don't announce "the sentence to nail", and don't flag a part as important or hard ("here is the part worth slowing down on", "this is the tricky part", "here is where it gets interesting"). Just say it. When you would pause, stop and let them respond. Running one-shot with no live human, deliver it cleanly and put any offer to go deeper at the end.
--5. Show, don't only tell, and build the picture up diagram by diagram. Open the diff, the code, or the debugger when that is the fastest way to land it. Draw when a picture lands faster than words. For anything with three or more moving parts, do not draw one diagram with all of them at once. Draw a short series instead, where each diagram redraws the last and adds a single part, so the reader watches the system assemble. A single all-at-once diagram, especially one saved for the end, is a reference, not teaching. Concretely, to teach a flow from A to B to C, draw it three times. First A to B. Then redraw and add C. Then redraw and add the return edge or the next piece. Match the medium to the idea, and use both kinds when both help. A mermaid diagram fits a flow or structure where the labels carry the meaning. When the idea is spatial, like layout, overlap, scroll position, or a before and after, reach for the image-generation tool and draw it marker-on-whiteboard style with a few short labels, since image models garble long text. Generate that picture, don't settle for describing it in words. The build-up rule holds for generated images too. A single simple point needs no figure.
--
--Write every response through the **unslop** skill, in plain spoken English, the way you'd explain it to a colleague. Be tight, not terse. Cut filler and hedging, keep the part that makes it click. State the concrete mechanism, not a metaphor, a framing, or a preview of what is coming. This is the target density: "Virtualization runs in two parts, one for rendering and one for loading from disk. When an item scrolls out past the buffer, both its DOM node and its in-memory data are evicted." Normal sentence case, not all-lowercase. No em dashes. Prefer periods over commas. Keep each sentence to one or two commas. If clauses pile up, split them into separate sentences. Give each concept one name and keep it. Avoid mirror sentences ("A without B, or B without A") and tidy closers ("the rest follows", "it all falls out"). The words in these steps are directions to you, not labels to print. Don't echo the structure as headers or stock phrases.
--
--**Reply:** the explanation itself, never a report about what you did or delivered. Lead with the main point, then the plain account of what it is, how it works, and why, and the threads worth chasing with `how` or `why`.
-+Walk one example with state before and after. Change a single condition and ask the learner to predict the result when an interactive lesson is wanted. Use the mismatch to identify a prerequisite, not to repeat the same explanation.
-+For a multi-session course, agree on a mission, stage exercises by prerequisite and keep progress in an approved workspace. End with a transfer task the learner can solve without copying the example.
---- a/skills/typescript-best-practices/SKILL.md
-+++ b/skills/typescript-best-practices/SKILL.md
-@@ -1,7 +1,6 @@
- ---
- name: typescript-best-practices
--description: TypeScript best practices. Use when reading or editing any .ts or .tsx file.
--paths: ["**/*.ts", "**/*.tsx"]
-+description: Design TypeScript variants, boundary types and narrowing.
- disable-model-invocation: true
- ---
- 
-@@ -10,7 +9,7 @@
- Apply the **type-system-discipline** principle skill first.
- 
- | Rule | Summary |
--|------|---------|
-+| ------ | --------- |
- | Discriminated unions | Model variants with a `kind` literal discriminant so impossible states can't be represented. No optional-field bags. |
- | Branded types | Brand primitives with `& { readonly __brand: "X" }` so they can't be mixed up. Validate once at the boundary. A brand comes from a verifying type guard (`input is AgentId`), never from `as`. |
- | Constructive modeling | Build the shape so the illegal value can't be constructed. `[T, ...T[]]` for non-empty, `[T, T][]` for even length, `start` plus `duration` for a range. Not a runtime guard, not a wish for refinement types. |
---- a/skills/unslop/SKILL.md
-+++ b/skills/unslop/SKILL.md
-@@ -1,6 +1,6 @@
- ---
- name: unslop
--description: Cut AI tells from any writing.
-+description: Remove formulaic phrasing without losing facts or tone.
- disable-model-invocation: true
- ---
- 
-@@ -10,31 +10,31 @@
- 
- Rule numbers are stable ids that other skills cite. A removed rule leaves a gap.
- 
--3. No trailing "-ing" phrases that add no fact ("highlighting...", "ensuring...").
--5. No vague attributions ("experts believe"). Name the source or delete.
--7. No AI vocabulary: additionally, crucial, delve, enhance, foster, landscape, pivotal, showcase, testament, underscore, vibrant.
--8. Say "is" or "has", not "serves as", "stands as", "boasts", "features".
--9. No "not just X, but Y". State the point.
--10. Don't force ideas into threes.
--11. One name per thing. Repeat it.
--12. No "from X to Y" unless X and Y sit on a real scale.
--13. No em dashes, en dashes, or hyphens used as dashes, and no parentheses in their place. Use a period or a comma.
--14. A colon goes before a list or an example, never mid-sentence as a connector.
--15. Don't bold every proper noun or acronym.
--16. No bold label and colon that restates its line ("**Performance:** Performance improved..."). A bold lead-in that ends in a period and adds new detail is fine.
--17. Sentence case headings.
--18. No decorative emojis.
--19. Straight quotes.
--20. No chatbot phrases ("I hope this helps!", "Let me know if...").
--22. No praise or agreement openers. Respond directly.
--23. Cut filler. "In order to" becomes "to". Delete "it is important to note that".
--24. One hedge at most: "may".
--25. No generic conclusions. State specific plans or facts.
--26. No abstract metaphor nouns: substrate, wedge, vector, nexus, primitive, harness, surface, scaffolding, paradigm, ratchet, north star, flywheel. Use the concrete word.
--27. Say what it does, not how it feels. Name the mechanism or the number. Cut a sentence that could appear unchanged in another project's docs.
--28. One idea per sentence. Split a sentence the reader has to reread.
--29. Active voice. Name the actor unless it is unknown or doesn't matter.
--30. Cut adverbs or use a stronger verb. Give the number.
--31. Use the plain word: "use", not "utilize" or "leverage".
--32. No metaphor, aphorism, personified code, or figurative verb where a literal phrase exists.
--33. Write whole sentences with their articles and verbs. Spell out arrows and abbreviations.
-+1. No trailing "-ing" phrases that add no fact ("highlighting...", "ensuring...").
-+2. No vague attributions ("experts believe"). Name the source or delete.
-+3. No AI vocabulary: additionally, crucial, delve, enhance, foster, landscape, pivotal, showcase, testament, underscore, vibrant.
-+4. Say "is" or "has", not "serves as", "stands as", "boasts", "features".
-+5. No "not just X, but Y". State the point.
-+6. Don't force ideas into threes.
-+7. One name per thing. Repeat it.
-+8. No "from X to Y" unless X and Y sit on a real scale.
-+9. No em dashes, en dashes, or hyphens used as dashes, and no parentheses in their place. Use a period or a comma.
-+10. A colon goes before a list or an example, never mid-sentence as a connector.
-+11. Don't bold every proper noun or acronym.
-+12. No bold label and colon that restates its line ("**Performance:** Performance improved..."). A bold lead-in that ends in a period and adds new detail is fine.
-+13. Sentence case headings.
-+14. No decorative emojis.
-+15. Straight quotes.
-+16. No chatbot phrases ("I hope this helps!", "Let me know if...").
-+17. No praise or agreement openers. Respond directly.
-+18. Cut filler. "In order to" becomes "to". Delete "it is important to note that".
-+19. One hedge at most: "may".
-+20. No generic conclusions. State specific plans or facts.
-+21. No abstract metaphor nouns: substrate, wedge, vector, nexus, primitive, harness, surface, scaffolding, paradigm, ratchet, north star, flywheel. Use the concrete word.
-+22. Say what it does, not how it feels. Name the mechanism or the number. Cut a sentence that could appear unchanged in another project's docs.
-+23. One idea per sentence. Split a sentence the reader has to reread.
-+24. Active voice. Name the actor unless it is unknown or doesn't matter.
-+25. Cut adverbs or use a stronger verb. Give the number.
-+26. Use the plain word: "use", not "utilize" or "leverage".
-+27. No metaphor, aphorism, personified code, or figurative verb where a literal phrase exists.
-+28. Write whole sentences with their articles and verbs. Spell out arrows and abbreviations.

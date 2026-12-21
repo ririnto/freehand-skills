@@ -1,11 +1,22 @@
-# FreeHand skill mechanics
+# Skill mechanics
 
-A command lives at `skills/<name>/SKILL.md`. Use a short lowercase name matching its folder, starting with a letter or digit and containing only letters, digits, hyphens and underscores. Limit it to 40 characters.
-Start with frontmatter containing `name` and a concrete `description`. FreeHand reads a small key-value subset, not arbitrary YAML.
+The skill-specific branch of [`writing-for-agents`](SKILL.md): what changes when the document is a skill (frontmatter, the invocation choice, and router skills). Everything else about writing it is the universal reference in `SKILL.md`.
 
-Preserve upstream invocation metadata, including an absent `disable-model-invocation` field.
-This keeps it in the person's slash menu. It does not restrict reading a file. Link supporting instructions from the decision that needs them, relative to the referring document.
-Keep examples and non-command playbooks below a skill. Do not register a separate command for every sample or model.
+## Invocation
 
-Verify discovery in a clean home, confirm that `/name example` points at the installed file and preserves the argument, and compare the session context with the command menu.
-Check for user command collisions and project overrides. Verify ordinary tasks do not require loading the entire library.
+Two choices, trading the two loads:
+
+- A **model-invoked** skill keeps a `description`, so the agent can fire it autonomously, and other skills can reach it. You can still type its name: model-invocation always _includes_ user reach; a description only ever adds agent discovery, never removes the human's. The description is the skill's top-level context pointer, forced to stay loaded at all times: permanent context load in exchange for discoverability. A model-invoked skill whose content is all reference is also one home for shared reference: another skill can invoke it, so reference needed by several skills lives in one place. Mechanics: omit `disable-model-invocation`, and write a model-facing description carrying the trigger branches (the pointer-writing rules in `SKILL.md` apply in full).
+- In FreeHand, `disable-model-invocation: true` omits a skill's description from automatic context. The user can still invoke it with a slash command, and another skill can read its linked `SKILL.md`.
+
+Use automatic invocation for independent discovery. A direct read from a router or another skill does not require it. Keep upstream invocation metadata when porting a skill.
+
+Keep shared reference in one place and link to it from the skills that need it.
+
+## Splitting by invocation
+
+The invocation cut of splitting (the sequence cut lives in `SKILL.md`): split off a model-invoked skill when you have a distinct leading word that should trigger it on its own (a trigger word you actually use in your prompts), and a direct reference is not sufficient. You pay context load for the new always-loaded description, so that independent reach has to be worth it.
+
+## Router skills
+
+When user-invoked skills multiply past what you can remember, that piled-up cognitive load is cured by a **router skill**: one user-invoked skill that names the others and when to reach for each, so the human has one skill to remember instead of many. A FreeHand router can read the matching skill's linked `SKILL.md` without changing its invocation metadata.

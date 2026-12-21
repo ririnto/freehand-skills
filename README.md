@@ -63,7 +63,10 @@ To test the real slash menu, installation and context, run `python -m unittest d
 
 [The source manifest](skill-sources/manifest.ts) pins a revision and original path for each generated file.
 It distinguishes sourced material from the bundled examples and other local support files.
-The checked-in patches contain the FreeHand changes. The generator reads Git blobs at the pinned revisions, not the current checkout contents.
+The checked-in patches adapt command routing, host-specific behavior and references to files outside the bundle.
+Original descriptions are preserved except for the automatic FreeHand router.
+Markdown style exceptions are scoped to specific imported files so upstream templates and formatting do not require prose patches.
+The generator reads Git blobs at the pinned revisions, not the current checkout contents.
 It applies all patches in a temporary directory before writing anything to this repository.
 
 Place local clones below one directory as `cursor/plugins`, `mattpocock/skills`, `ririnto/workgraph` and `ririnto/clear-writing`.
