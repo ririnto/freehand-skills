@@ -6,7 +6,9 @@ disable-model-invocation: true
 
 # Statechart
 
-Start from the checked artifact and exact configuration, not a hand-drawn summary. Use the [creator example](../formal-verification/references/gate/README.md) as a reference for one schema, never as the target's evidence.
+Start from the checked artifact and exact configuration, not a hand-drawn summary.
+Resolve this `SKILL.md` to its canonical file in the bundle checkout before opening the [gate example](../formal-verification/references/gate/README.md).
+That project-local example is a reference for one schema, never the target's evidence.
 
 ## A successful run
 

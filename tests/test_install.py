@@ -62,6 +62,25 @@ class Installation(unittest.TestCase):
                     target = (entry.parent / relative).resolve(strict=True)
                     self.assertEqual(target, (SKILLS / name / relative).resolve(strict=True))
 
+    def test_installed_skills_resolve_the_bundle_local_gate_example(self):
+        with TemporaryDirectory(prefix='skill home ') as tmp, patch.dict(os.environ, {'FREEHAND_HOME': tmp}):
+            home = Path(tmp)
+            subprocess.run([ROOT / 'install.sh'], cwd=home, check=True)
+            reserved = {*ui.COMMANDS, *server.PAGE_COMMANDS}
+            commands = usercommands.available(home, project=False, taken=reserved)
+            relative = '../formal-verification/references/gate/README.md'
+            for name in ('create-formal-verification-skill', 'statechart'):
+                with self.subTest(skill=name):
+                    command = next(c for c in commands if c['name'] == name)
+                    installed = Path(command['path'])
+                    self.assertFalse(Path(os.path.normpath(installed.parent / relative)).exists())
+                    canonical = installed.resolve(strict=True)
+                    self.assertIn(f']({relative})', canonical.read_text())
+                    self.assertEqual(
+                        (canonical.parent / relative).resolve(strict=True),
+                        SKILLS / 'formal-verification/references/gate/README.md',
+                    )
+
     def test_project_local_skill_is_explicit_only(self):
         local = ROOT / '.agents/skills/formal-verification/SKILL.md'
         self.assertEqual(local.resolve(strict=True), SKILLS / 'formal-verification/SKILL.md')

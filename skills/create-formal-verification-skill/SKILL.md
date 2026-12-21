@@ -41,7 +41,10 @@ Give the generated skill a short name, a trigger naming the covered subsystem an
 
 ## Use the bundled example as a starting point
 
-Read [the gate example](../formal-verification/references/gate/README.md). From the bundle checkout run `pnpm --dir skills/formal-verification check` to check the example only.
+Resolve this `SKILL.md` to its canonical path before following the [gate example](../formal-verification/references/gate/README.md) link.
+When FreeHand opens the installed symlink, use the file in the bundle checkout as the base for relative links, not the installed path in `~/.freehand/skills`.
+The project-local `formal-verification` directory is intentionally not installed there.
+From the bundle checkout run `pnpm --dir skills/formal-verification check` to check the example only.
 These files illustrate a publication protocol, not evidence about the target project. Copy only the necessary scripts, configuration and assets, never dependencies, caches or the creator instructions.
 Use the project's package manager. Resolve catalog references against its workspace or use the pinned source versions when standalone. Include Node 24 and the selected verification CLI in the setup.
 
