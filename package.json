@@ -7,8 +7,9 @@
     "check:docs": "markdownlint-cli2",
     "check:lint": "ultracite check",
     "check:formal": "pnpm --dir examples/publication-gate check",
-    "check:types": "tsc",
-    "check:skills": "node --test tests/*.test.ts"
+    "check:test": "node --test tests/*.test.ts",
+    "check:typecheck": "run-p check:typecheck:*",
+    "check:typecheck:typescript": "tsc"
   },
   "devDependencies": {
     "@oxlint/plugins": "catalog:",

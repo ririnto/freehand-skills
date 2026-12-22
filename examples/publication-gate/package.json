@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "check": "run-p check:*",
-    "check:types": "tsc",
+    "check:typecheck": "run-p check:typecheck:*",
+    "check:typecheck:typescript": "tsc",
     "check:lean": "lean-verify --project \"$PWD/assets/gate\"",
     "check:model": "node scripts/gate/gate.ts",
     "generate": "node scripts/gate/gate.ts --write"
