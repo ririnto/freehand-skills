@@ -7,7 +7,10 @@ import MarkdownIt from "markdown-it";
 
 const markdown = new MarkdownIt();
 const root = path.resolve(import.meta.dirname, "../skills");
-const index = readFileSync(path.join(root, "../SKILLS.md"), "utf-8");
+const markdownTokens = (file: string) =>
+  markdown
+    .parse(readFileSync(file, "utf-8"), {})
+    .flatMap((token) => token.children ?? []);
 const checkLinks = (dir: string): void => {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const file = path.join(dir, entry.name);
@@ -17,10 +20,7 @@ const checkLinks = (dir: string): void => {
     ) {
       checkLinks(file);
     } else if (entry.name.endsWith(".md")) {
-      const links = markdown
-        .parse(readFileSync(file, "utf-8"), {})
-        .flatMap((token) => token.children ?? []);
-      for (const token of links) {
+      for (const token of markdownTokens(file)) {
         const href = token.attrGet("href") ?? token.attrGet("src");
         const target =
           typeof href === "string" ? href.split("#").at(0) : undefined;
@@ -44,13 +44,18 @@ await test("skill references resolve from their referring document", () => {
 });
 await test("every command is indexed and matches its skill metadata", () => {
   assert.ok(!existsSync(path.join(root, "formal-verification", "SKILL.md")));
+  const indexedSkills = new Set(
+    markdownTokens(path.join(root, "../SKILLS.md")).map((token) =>
+      token.attrGet("href")
+    )
+  );
   for (const dir of readdirSync(root, { withFileTypes: true })) {
     if (dir.isDirectory()) {
       const { name } = dir;
       const source = readFileSync(path.join(root, name, "SKILL.md"), "utf-8");
       assert.match(name, /^[a-z0-9][a-z0-9_-]{0,39}$/u);
       assert.ok(source.startsWith(`---\nname: ${name}\ndescription: `), name);
-      assert.ok(index.includes(`](skills/${name}/SKILL.md)`), name);
+      assert.ok(indexedSkills.has(`skills/${name}/SKILL.md`), name);
     }
   }
 });
