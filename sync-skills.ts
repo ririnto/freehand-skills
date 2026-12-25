@@ -137,7 +137,15 @@ try {
         `Invocation override not present in upstream skill: ${name}`
       );
     }
-    return { expected, executable, name };
+    let target = import.meta.dirname;
+    for (const part of name.split(path.sep)) {
+      target = path.join(target, part);
+      const entry = lstatSync(target, { throwIfNoEntry: false });
+      if (entry?.isSymbolicLink() === true) {
+        throw new Error(`Refusing to follow symbolic link: ${target}`);
+      }
+    }
+    return { expected, executable, name, target };
   });
   const retired = execFileSync("git", ["ls-files", "-z", "--", "skills"], {
     cwd: import.meta.dirname,
@@ -156,8 +164,7 @@ try {
     );
   }
   const stale: string[] = [];
-  for (const { expected, executable, name } of outputs) {
-    const target = path.join(import.meta.dirname, name);
+  for (const { expected, executable, name, target } of outputs) {
     if (check) {
       if (
         !existsSync(target) ||

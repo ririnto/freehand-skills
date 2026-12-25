@@ -6,7 +6,10 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  renameSync,
   rmSync,
+  symlinkSync,
+  unlinkSync,
   writeFileSync
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -128,6 +131,18 @@ await test("sync follows the fetched default branch and includes new files witho
     readFileSync(path.join(cwd, "skills/matt/SKILL.md"), "utf-8"),
     `${call}\nRun directly.\n`
   );
+  for (const link of [target, path.dirname(target)]) {
+    const external = path.join(cwd, "outside");
+    renameSync(link, external);
+    symlinkSync(external, link);
+    assert.notEqual(sync("--check").status, 0);
+    writeFileSync(target, "Local edit.\n");
+    assert.notEqual(sync().status, 0);
+    unlinkSync(link);
+    renameSync(external, link);
+    assert.equal(readFileSync(target, "utf-8"), "Local edit.\n");
+    writeFileSync(target, "Fetched reference.\n");
+  }
   git(cwd, "add", "skills");
   git(
     repo,
