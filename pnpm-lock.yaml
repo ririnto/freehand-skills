@@ -239,6 +239,9 @@ importers:
       '@oxlint/plugins':
         specifier: 'catalog:'
         version: 1.99.0
+      '@tlaplus-plugin/cli':
+        specifier: 'catalog:'
+        version: 1.8.0-2026.12.21.1
       '@tsconfig/node-lts':
         specifier: 'catalog:'
         version: 24.0.1
