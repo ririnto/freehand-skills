@@ -12,6 +12,7 @@
   },
   "devDependencies": {
     "@oxlint/plugins": "catalog:",
+    "@tlaplus-plugin/cli": "catalog:",
     "@tsconfig/node-lts": "catalog:",
     "@types/node": "catalog:",
     "markdown-it": "catalog:",

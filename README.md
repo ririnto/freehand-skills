@@ -122,7 +122,7 @@ See [the root license file](LICENSE) for the distribution notices.
 | Command | What it checks |
 | --- | --- |
 | `pnpm check` | Run all `check:*` tasks below. |
-| `pnpm check:test` | Skill metadata, links and source sync behavior |
+| `pnpm check:test` | Skill metadata, links, source sync and installer preflight |
 | `pnpm check:docs` | Markdown formatting outside the upstream skill trees |
 | `pnpm check:lint` | Source formatting and lint rules |
 | `pnpm check:typecheck` | TypeScript types |
@@ -130,6 +130,14 @@ See [the root license file](LICENSE) for the distribution notices.
 | `node sync-skills.ts --check "$root"` | File contents and executable bits against the four fetched default branches |
 | `python -m unittest discover -s tests` | Installation, slash commands and context in a Python environment containing [FreeHand](https://github.com/microsoft/FreeHand) |
 | `pnpm --dir examples/publication-gate generate` | Regenerate the chart only when you intentionally change the model. |
+
+The [installer test](tests/installer.test.ts) runs `install.sh` with two skills and an explicit destination.
+It tries all 25 pairs of missing entries, links to existing directories, dangling links, regular files and empty directories.
+[TLC](tests/installer/Installer.tla) checks that every pair was observed.
+A file or directory must block installation and leave both entries unchanged.
+Otherwise both links must point to the corresponding skills.
+This covers the observed exit codes and final entries for that bound.
+It excludes concurrent edits, default-destination cleanup and other filesystem failures.
 
 The [publication gate](examples/publication-gate/references/gate/README.md) demonstrates a verification workflow outside the installed skills.
 It does not prove properties of the target application.
