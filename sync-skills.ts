@@ -159,12 +159,27 @@ try {
     encoding: "utf-8"
   })
     .split("\0")
-    .filter(
-      (file) =>
-        file !== "" &&
-        !files.has(file) &&
-        existsSync(path.join(import.meta.dirname, file))
-    );
+    .filter((file) => {
+      if (file === "" || files.has(file)) {
+        return false;
+      }
+      try {
+        return (
+          lstatSync(path.join(import.meta.dirname, file), {
+            throwIfNoEntry: false
+          }) !== undefined
+        );
+      } catch (error) {
+        if (
+          error instanceof Error &&
+          "code" in error &&
+          error.code === "ENOTDIR"
+        ) {
+          return false;
+        }
+        throw error;
+      }
+    });
   if (retired.length > 0) {
     throw new Error(
       `Review and remove retired files before syncing:\n${retired.join("\n")}`

@@ -3,6 +3,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import {
   copyFileSync,
   existsSync,
+  lstatSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -158,4 +159,25 @@ await test("sync follows the fetched default branch and includes new files witho
   assert.notEqual(retired.status, 0);
   assert.ok(retired.stderr.includes("retired files"));
   assert.ok(existsSync(target));
+  unlinkSync(target);
+  symlinkSync("missing.md", target);
+  writeFileSync(earlier, "Local edit.\n");
+  for (const args of [[], ["--check"]]) {
+    const result = sync(...args);
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(
+      result.stderr,
+      /retired files[^]*skills\/workgraph\/references\/notes\.md/u
+    );
+    assert.ok(lstatSync(target).isSymbolicLink());
+    assert.equal(readFileSync(earlier, "utf-8"), "Local edit.\n");
+  }
+  unlinkSync(target);
+  const removed = sync();
+  assert.equal(removed.status, 0, removed.stderr);
+  assert.equal(readFileSync(earlier, "utf-8"), `${call}\nRun directly.\n`);
+  rmdirSync(path.dirname(target));
+  writeFileSync(path.dirname(target), "A local file.\n");
+  const blockedParent = sync("--check");
+  assert.equal(blockedParent.status, 0, blockedParent.stderr);
 });
