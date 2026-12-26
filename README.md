@@ -93,6 +93,8 @@ The [manifest](skill-sources/manifest.ts) selects the directories below and reco
 The generator reads Git objects, not working files or a pinned revision.
 It does not fetch or run upstream code.
 It stages the selected files and applies patches in a temporary directory before writing the distribution.
+Before writing to `skills/`, it checks that each existing parent is a directory and each existing output is a regular file.
+It rejects symbolic links in either position.
 
 ### Distribution differences
 

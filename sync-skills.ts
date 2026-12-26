@@ -137,12 +137,19 @@ try {
         `Invocation override not present in upstream skill: ${name}`
       );
     }
-    let target = import.meta.dirname;
+    const target = path.join(import.meta.dirname, name);
+    let current = import.meta.dirname;
     for (const part of name.split(path.sep)) {
-      target = path.join(target, part);
-      const entry = lstatSync(target, { throwIfNoEntry: false });
-      if (entry?.isSymbolicLink() === true) {
-        throw new Error(`Refusing to follow symbolic link: ${target}`);
+      current = path.join(current, part);
+      const entry = lstatSync(current, { throwIfNoEntry: false });
+      if (entry === undefined) {
+        break;
+      }
+      const isTarget = current === target;
+      if (isTarget ? !entry.isFile() : !entry.isDirectory()) {
+        throw new Error(
+          `Expected a ${isTarget ? "regular file" : "directory"}: ${current}`
+        );
       }
     }
     return { expected, executable, name, target };
