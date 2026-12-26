@@ -7,6 +7,7 @@ import {
   mkdtempSync,
   readFileSync,
   renameSync,
+  rmdirSync,
   rmSync,
   symlinkSync,
   unlinkSync,
@@ -124,13 +125,16 @@ await test("sync follows the fetched default branch and includes new files witho
   assert.notEqual(drift.status, 0);
   assert.ok(drift.stderr.includes("skills/workgraph/references/notes.md"));
   assert.ok(!existsSync(target));
+  const earlier = path.join(cwd, "skills/matt/SKILL.md");
+  writeFileSync(earlier, "Local edit.\n");
+  mkdirSync(target, { recursive: true });
+  assert.equal(sync().status, 1);
+  assert.equal(readFileSync(earlier, "utf-8"), "Local edit.\n");
+  rmdirSync(target);
   const updated = sync();
   assert.equal(updated.status, 0, updated.stderr);
   assert.equal(readFileSync(target, "utf-8"), "Fetched reference.\n");
-  assert.equal(
-    readFileSync(path.join(cwd, "skills/matt/SKILL.md"), "utf-8"),
-    `${call}\nRun directly.\n`
-  );
+  assert.equal(readFileSync(earlier, "utf-8"), `${call}\nRun directly.\n`);
   for (const link of [target, path.dirname(target)]) {
     const external = path.join(cwd, "outside");
     renameSync(link, external);
