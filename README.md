@@ -126,12 +126,16 @@ See [the root license file](LICENSE) for the distribution notices.
 | `pnpm check` | Run all `check:*` tasks below. |
 | `pnpm check:test` | Skill metadata, links, source sync and installer preflight |
 | `pnpm check:docs` | Markdown formatting outside the upstream skill trees |
+| `pnpm check:discovery` | Install the bundled skills and discover them with the FreeHand CLI in a temporary home |
 | `pnpm check:lint` | Source formatting and lint rules |
 | `pnpm check:typecheck` | TypeScript types |
 | `pnpm check:formal` | Publication gate example |
 | `node sync-skills.ts --check "$root"` | File contents and executable bits against the four fetched default branches |
 | `python -m unittest discover -s tests` | Installation, slash commands and context in a Python environment containing [FreeHand](https://github.com/microsoft/FreeHand) |
 | `pnpm --dir examples/publication-gate generate` | Regenerate the chart only when you intentionally change the model. |
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) to run the discovery check.
+It runs the pinned FreeHand CLI with Python 3.12 and may download both on its first run.
 
 The [installer test](tests/installer.test.ts) runs `install.sh` with two skills and an explicit destination.
 It tries all 25 pairs of missing entries, links to existing directories, dangling links, regular files and empty directories.
