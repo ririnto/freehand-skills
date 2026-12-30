@@ -236,6 +236,9 @@ importers:
 
   .:
     devDependencies:
+      '@lean-plugin/cli':
+        specifier: 'catalog:'
+        version: 4.38.0-2026.12.21.1
       '@oxlint/plugins':
         specifier: 'catalog:'
         version: 1.99.0
