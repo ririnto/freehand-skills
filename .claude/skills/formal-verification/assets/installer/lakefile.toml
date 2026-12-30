@@ -1,0 +1,6 @@
+name = "installer-preflight"
+defaultTargets = ["InstallerPreflight"]
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "InstallerPreflight"
