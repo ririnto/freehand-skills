@@ -86,14 +86,19 @@ class Discovery(unittest.TestCase):
         self.addCleanup(server.shutdown)
         args = ['--provider', 'openai-chat', '--api-base', f'http://127.0.0.1:{server.server_port}/v1',
                 '--api-key-env', 'FIXTURE_KEY', '--model', 'fixture', '-p']
-        self.cli(*args, '/poteto-mode review with /why and `/how`')
+        self.cli(*args, '/poteto-mode review with /arena and `/how`')
         skills = self.profile / 'skills'
         self.assertIn(str(skills / 'poteto-mode/SKILL.md'), requests[-1])
-        self.assertIn(str(skills / 'why/SKILL.md'), requests[-1])
+        self.assertIn(str(skills / 'arena/SKILL.md'), requests[-1])
         self.assertNotIn(str(skills / 'how/SKILL.md'), requests[-1])
+        session_id = self.cli('sessions').split()[0]
         commands = self.profile / 'commands'
         commands.mkdir()
         (commands / 'poteto-mode.md').write_text('local: $ARGUMENTS')
-        self.cli(*args, '/poteto-mode verify')
+        self.cli('--resume', session_id, '-p', '/poteto-mode verify')
         self.assertIn('local: verify', requests[-1])
         self.assertNotIn(str(skills / 'poteto-mode/SKILL.md'), requests[-1])
+        history = self.cli('sessions', 'export', session_id)
+        self.assertIn('review with /arena', history)
+        self.assertIn('local: verify', history)
+        self.cli('trace', session_id, '--verify')

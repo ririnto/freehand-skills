@@ -70,13 +70,15 @@ class Installation(unittest.TestCase):
                     self.assertEqual(path.resolve(strict=True), SKILLS / relative)
             self.assertTrue(os.access(home / 'skills/show-me-your-work/scripts/log.sh', os.X_OK))
 
-    def test_creator_ships_without_a_generated_skill(self):
+    def test_installer_proofs_are_local_to_this_trusted_checkout(self):
         reserved = {*ui.COMMANDS, *server.PAGE_COMMANDS}
         with TemporaryDirectory() as tmp, patch.dict(os.environ, {'FREEHAND_HOME': tmp}):
-            commands = usercommands.available(ROOT, project=True, taken=reserved)
-            names = {command['name'] for command in commands}
-            self.assertIn('create-formal-verification-skill', names)
-            self.assertNotIn('formal-verification', names)
+            subprocess.run([ROOT / 'install.sh'], check=True)
+            name = '/formal-verification'
+            self.assertIsNone(usercommands.expand(ROOT, name, project=False, taken=reserved))
+            message = usercommands.expand(ROOT, name, project=True, taken=reserved)
+            local = ROOT / '.freehand/skills/formal-verification/SKILL.md'
+            self.assertIn(str(local), message)
 
     def test_installer_preserves_the_targets_formal_verification_skill(self):
         with TemporaryDirectory() as tmp:
