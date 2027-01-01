@@ -394,6 +394,15 @@
  
  2. Read the primary sources for the session the user specifies. This may mean searching through session logs on this machine. If the user doesn't specify a session, default to the current one.
  
+@@ -38,7 +38,7 @@
+ 
+ You have access to several files in the repo:
+ 
+-- `CLAUDE.md`/`AGENTS.md`: these files are pushed to the context window of any agent working in this repo. They should be used incredibly sparingly, usually only for **navigation pointers** to other files.
++- `AGENTS.md`: FreeHand loads this in a trusted project. `CLAUDE.md` is a configurable fallback when `AGENTS.md` is absent. They should be used incredibly sparingly, usually only for **navigation pointers** to other files.
+ - `CODING_STANDARDS.md`: this file is read during review, not implementation. Add **navigation pointers** to docs folders if the standards file gets more than 1,000 lines long.
+ - Docs: use docs as references files, pointed to by other files. Look for existing docs before writing new ones.
+ - Skills: use skills for docs (since their description goes into the agent's context window), or for user-invoked commands. Follow the advice in the `writing-for-agents` skill.
 --- a/skills/setup-matt-pocock-skills/SKILL.md
 +++ b/skills/setup-matt-pocock-skills/SKILL.md
 @@ -75,9 +75,9 @@
@@ -469,3 +478,37 @@
  4. Record the resolution: post the answer as a **resolution comment**, **close** the issue, and **add a context pointer** under the map's `## Decisions so far` heading.
  5. Add newly-surfaced tickets (create-then-wire); graduate any fog the answer has made specifiable, clearing each graduated patch from **Not yet specified** so it lives only as its new ticket. If the answer reveals that a ticket (this one or another) sits beyond the destination, **rule it out of scope** rather than resolving it on the route. If the decision invalidates other parts of the map, update or delete those tickets.
  
+--- a/skills/writing-for-agents/SKILL-MECHANICS.md
++++ b/skills/writing-for-agents/SKILL-MECHANICS.md
+@@ -7,11 +7,11 @@
+ Two choices, trading the two loads:
+ 
+ - A **model-invoked** skill keeps a `description`, so the agent can fire it autonomously, and other skills can reach it. You can still type its name: model-invocation always _includes_ user reach; a description only ever adds agent discovery, never removes the human's. The description is the skill's top-level context pointer, forced to stay loaded at all times: permanent context load in exchange for discoverability. A model-invoked skill whose content is all reference is also one home for shared reference: another skill can invoke it, so reference needed by several skills lives in one place. Mechanics: omit `disable-model-invocation`, and write a model-facing description carrying the trigger branches (the pointer-writing rules in `SKILL.md` apply in full).
+-- A **user-invoked** skill strips the description from the agent's reach: only the human typing its name can invoke it, and no other skill can. Zero context load, but it spends cognitive load: you are the index that must remember it exists. Mechanics: set `disable-model-invocation: true`; the `description` becomes human-facing: a one-line summary, trigger lists stripped.
++- A **user-invoked** skill strips the description from the agent's reach: a person can invoke it with a leading or inline slash command. FreeHand expands the command to a file pointer. A workflow can still read the file through an explicit relative link. Zero context load, but it spends cognitive load: you are the index that must remember it exists. Mechanics: set `disable-model-invocation: true`; the `description` becomes human-facing: a one-line summary, trigger lists stripped.
+ 
+-Pick model-invocation only when the agent must reach the skill on its own, or another skill must. If it only ever fires by hand, make it user-invoked and pay no context load.
++Pick model-invocation only when the agent must reach the skill on its own, or another skill must find it without a path. If it only ever fires by hand, make it user-invoked and pay no context load.
+ 
+-Shared reference that two user-invoked skills both need can live in neither: with no descriptions, neither can fire the other. Push it to a plain file outside the skill system: external reference any skill can point at.
++When two user-invoked skills need the same reference, link to the same file from each. Resolve links relative to the installed skill.
+ 
+ ## Splitting by invocation
+ 
+@@ -19,4 +19,4 @@
+ 
+ ## Router skills
+ 
+-When user-invoked skills multiply past what you can remember, that piled-up cognitive load is cured by a **router skill**: one user-invoked skill that names the others and when to reach for each, so the human has one skill to remember instead of many. It can only hint, never fire them: user-invoked skills have no description, so nothing but the human can reach them.
++When user-invoked skills multiply past what you can remember, that piled-up cognitive load is cured by a **router skill**: one user-invoked skill that names the others and when to reach for each, so the human has one skill to remember instead of many. For a help router, suggest a command. For a workflow router, link to the required SKILL.md and say when to read and follow it. Slash text inside a file does not expand itself.
+--- a/skills/writing-for-agents/SKILL.md
++++ b/skills/writing-for-agents/SKILL.md
+@@ -46,7 +46,7 @@
+ 
+ Every step ends on a **completion criterion**, the condition that tells the agent the work is done. Two properties make it a lever:
+ 
+-- **Clarity**: can the agent tell done from not-done? A vague bound ("understanding reached") invites **premature completion**: ending the step before it is genuinely done, attention slipping to _being done_. The visible steps still ahead (the **post-completion steps**) supply the pull; the criterion's clarity is the resistance. Defend in order: **sharpen the bound first** (local and cheap); only if it is irreducibly fuzzy _and_ you observe the rush, hide the later steps by splitting the sequence. Hiding only works across a real context boundary (a hand-off or a subagent dispatch; an inline call leaves the later steps in context and clears nothing).
++- **Clarity**: can the agent tell done from not-done? A vague bound ("understanding reached") invites **premature completion**: ending the step before it is genuinely done, attention slipping to _being done_. The visible steps still ahead (the **post-completion steps**) supply the pull; the criterion's clarity is the resistance. Defend in order: **sharpen the bound first** (local and cheap); only if it is irreducibly fuzzy _and_ you observe the rush, hide the later steps by splitting the sequence. Hiding only works across a real context boundary (a hand-off to a new session; an inline call leaves the later steps in context and clears nothing).
+ - **Demand**: how much it requires. "Every modified model accounted for" forces thorough work where "produce a change list" does not. Demand drives **legwork** (the digging the agent does within the work, latent in the wording rather than written as its own step), and it is not step-bound: "every rule applied" binds a body of flat reference just as "every step done" binds a sequence, which is how an all-reference document still carries an exhaustiveness bar.
+ 
+ The strongest criteria are both checkable and exhaustive.

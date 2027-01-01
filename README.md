@@ -1,17 +1,18 @@
 # FreeHand skills
 
-Browse the [skill index](SKILLS.md) for the available FreeHand slash commands.
+Browse the [skill index](SKILLS.md) for slash commands tested with [FreeHand v0.2.2 Preview](https://github.com/microsoft/FreeHand/releases/tag/v0.2.2).
 
 ## Install
 
-Use macOS or Linux with the Node.js and pnpm versions in [package.json](package.json).
+The link installer supports macOS and Linux.
+For native Windows, copy the skill directories from `skills/` into an unused skills directory and verify discovery before relying on them.
+Git Bash can copy instead of linking, so the link update and uninstall commands do not apply to copies.
 
-1. Clone the repository and install its dependencies.
+1. Clone the repository.
 
    ```sh
    git clone https://github.com/ririnto/freehand-skills.git
    cd freehand-skills
-   pnpm install --frozen-lockfile
    ```
 
 2. Choose the installation scope.
@@ -21,7 +22,7 @@ Use macOS or Linux with the Node.js and pnpm versions in [package.json](package.
    | Current user | `./install.sh` | `$FREEHAND_HOME/skills` or `~/.freehand/skills` |
    | Trusted project | `./install.sh /path/to/project/.agents/skills` | The directory you supply |
 
-3. Run `freehand skills` outside this checkout to check the installation.
+3. Run `freehand skills` in the target workspace outside this checkout and confirm the paths point to the intended installation.
 
 > [!IMPORTANT]
 >
@@ -29,7 +30,7 @@ Use macOS or Linux with the Node.js and pnpm versions in [package.json](package.
 > Do not commit those links to another repository.
 
 The installer replaces same-name links but stops before changing any links if a regular file or directory is in the way.
-Only the default installation removes dangling links in the destination.
+On update, only stale links for matching names from this clone are removed.
 This checkout uses a relative `.agents/skills` link to `skills/`.
 
 ### Update or uninstall
@@ -37,11 +38,11 @@ This checkout uses a relative `.agents/skills` link to `skills/`.
 To update the installation:
 
 1. Run `git pull --ff-only` in this checkout.
-2. Run `pnpm install --frozen-lockfile`.
-3. Rerun the installer with the same destination.
+2. Rerun the installer with the same destination.
 
-To uninstall, remove only the links to this clone.
-Keep the project's own `formal-verification` skill in either case.
+To uninstall, run `./install.sh --uninstall` with the same environment, or `./install.sh --uninstall /path/to/project/.agents/skills` for an explicit destination.
+It removes only links matching the absolute targets this clone installs, not other installations or the project’s own verification skills.
+Uninstall before moving or deleting the clone.
 
 ## Choose a workflow
 
@@ -53,9 +54,21 @@ Keep the project's own `formal-verification` skill in either case.
 | `/create-formal-verification-skill` | Check whether a retry can publish twice. |
 | `/maintain-formal-verification-skill` | Recheck the model after the queue refactor. |
 
-`disable-model-invocation: true` keeps a description out of automatic context without hiding the slash command.
-This includes `/poteto-mode`.
-Project skills can shadow user skills, and user commands or reserved commands can take precedence over a skill.
+FreeHand expands a leading or inline skill command to a request to read its `SKILL.md`.
+It skips inline commands inside code spans and fences.
+`disable-model-invocation: true` keeps a skill such as `/poteto-mode` out of automatic context without hiding its slash command.
+A workflow can still read a referenced file directly.
+
+If a command is missing or loads the wrong file:
+
+1. Check `freehand skills` in the working directory, using the same `FREEHAND_HOME` as the installer.
+   A custom home other than `~/.freehand` isolates the profile from `~/.agents/skills`.
+2. Check trust in the interactive client before relying on project skills.
+   In a trusted project, skills in the current directory override repository-root skills, which override user skills.
+   At the same level, `.freehand/skills` takes precedence over `.agents/skills`.
+3. Check for a reserved command or a same-name Markdown command in the profile or trusted project.
+   These take precedence over skill commands even when the skill appears in `freehand skills`.
+4. Start a new session for a fresh automatic catalog after an update.
 
 ## Update the distribution
 
@@ -98,54 +111,43 @@ It rejects symbolic links in either position.
 
 ### Distribution differences
 
-Keep the original instructions and supporting files together unless FreeHand needs an adaptation.
+The generator preserves upstream files and executable bits except for the reviewed [Pstack](skill-sources/pstack.patch) and [Matt Pocock](skill-sources/matt.patch) patches.
+It rejects changes to the invocation policy.
+The [Agent Skills specification](https://agentskills.io/specification) permits longer names than [FreeHand slash commands](https://github.com/microsoft/FreeHand/blob/v0.2.2/src/freehand/usercommands.py).
+Three principles therefore have shorter names for the 40-character command limit.
+The manifest also disambiguates Pstack’s `/pstack-tdd` from Matt’s `/tdd` and Matt’s `/matt-teach` from Pstack’s `/teach`.
 
-| Situation | Distribution choice |
-| --- | --- |
-| A step delegates work | Remove the delegation and keep the work itself. |
-| `no-comments` needs Comment Sicko | Include the [original instructions](skills/no-comments/references/comment-sicko.md) as a reference. |
-| A principle name exceeds FreeHand's 40-character limit | Shorten the command name. |
-| Two sources supply `tdd` | Use Matt Pocock's version. |
-| Two sources supply `teach` | Use pstack's version. |
+FreeHand reads files through Bash rather than a Skill tool.
+The patches point to installed instructions and replace delegated work with separate passes over the same evidence, isolated artifacts and real checks.
+A second pass does not count as an independent reviewer or another model.
+Where a verdict requires that independence, report the gap rather than granting approval.
 
-The following are not bundled:
+- Comment Sicko ships as a scoped reference for `/no-comments` rather than an agent.
+- The Cursor worker prompt and model setup, Grok Bot webhook setup, Codex cleanup and `agents/openai.yaml` descriptors require other hosts.
+- The standalone [statechart compiler](https://github.com/cursor/plugins/tree/HEAD/pstack/skills/statechart) and [PR watcher](https://github.com/cursor/plugins/tree/HEAD/pstack/skills/poteto-mode/scripts) run from a trusted upstream checkout with their own toolchains, not from the installed links.
 
-- Multi-agent skills
-  - `arena`
-  - `interrogate`
-  - `swarm`
-- Host-specific setup and external bots
-- Standalone toolchains such as the statechart renderer
-
-See [the root license file](LICENSE) for the distribution notices.
+See [LICENSE](LICENSE) for component notices.
+[Clear Writing](https://github.com/ririnto/clear-writing) does not declare a separate license in its source tree.
 
 ## Verify changes
 
-| Command | What it checks |
-| --- | --- |
-| `pnpm check` | Run all `check:*` tasks below. |
-| `pnpm check:test` | Skill metadata, links, source sync and installer preflight |
-| `pnpm check:docs` | Markdown formatting outside the upstream skill trees |
-| `pnpm check:discovery` | Install the bundled skills and discover them with the FreeHand CLI in a temporary home |
-| `pnpm check:lint` | Source formatting and lint rules |
-| `pnpm check:typecheck` | TypeScript types |
-| `pnpm check:formal` | Publication gate example |
-| `node sync-skills.ts --check "$root"` | File contents and executable bits against the four fetched default branches |
-| `python -m unittest discover -s tests` | Installation, slash commands and context in a Python environment containing [FreeHand](https://github.com/microsoft/FreeHand) |
-| `pnpm --dir examples/publication-gate generate` | Regenerate the chart only when you intentionally change the model. |
+Use the Node.js and pnpm versions in [package.json](package.json) and install [uv](https://docs.astral.sh/uv/getting-started/installation/).
+Lean requires `sandbox-exec` on macOS or Bubblewrap on Linux.
+Allow first-run runtime downloads and unset `LEAN_PLUGIN_PROJECT`.
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) to run the discovery check.
-It runs the pinned FreeHand CLI with Python 3.12 and may download both on its first run.
+```sh
+pnpm install --frozen-lockfile
+pnpm check
+node sync-skills.ts --check "$root"
+```
 
-The [installer test](tests/installer.test.ts) runs `install.sh` with two skills and an explicit destination.
-It tries all 25 pairs of missing entries, links to existing directories, dangling links, regular files and empty directories.
-[TLC](tests/installer/Installer.tla) checks that every pair was observed.
-A file or directory must block installation and leave both entries unchanged.
-Otherwise both links must point to the corresponding skills.
-This covers the observed exit codes and final entries for that bound.
-It excludes concurrent edits, default-destination cleanup and other filesystem failures.
+`pnpm check:discovery` runs the Python installation suite with the released CLI in disposable homes.
+A loopback provider captures what FreeHand sends for slash commands and resumed sessions without using personal settings or credentials.
+It tests routing, not a model’s judgment.
+
+The [installer replay](tests/installer.test.ts) runs `install.sh` and checks observed installation and removal against [TLC invariants](tests/installer/Installer.tla).
+The [checkout-only verification skill](.freehand/skills/formal-verification/SKILL.md) describes the coverage, Lean proofs and assumptions.
+It is not installed into other projects.
 
 The [publication gate](examples/publication-gate/references/gate/README.md) demonstrates a verification workflow outside the installed skills.
 It does not prove properties of the target application.
-Lean requires `sandbox-exec` on macOS or Bubblewrap on Linux.
-Allow first-run runtime downloads and unset `LEAN_PLUGIN_PROJECT` for this check.
