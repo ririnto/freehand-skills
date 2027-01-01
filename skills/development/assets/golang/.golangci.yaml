@@ -3,13 +3,28 @@ linters:
   enable:
     - comments
     - gocritic
+    - nilaway
+    - rangevalues
     - unused
   settings:
     custom:
+      nilaway:
+        type: module
+        settings:
+          exclude-test-files: "false"
+          include-pkgs: example.com/local/lint/comments
       comments:
         type: module
         description: Report loose comments in function bodies
+      rangevalues:
+        type: module
+        description: Require slices.Values or maps.Values for value-only loops
     gocritic:
       enabled-checks:
         - commentedOutCode
         - commentedOutImport
+        - ruleguard
+      settings:
+        ruleguard:
+          rules: "${base-path}/rules/no-continue.go"
+          failOn: all
