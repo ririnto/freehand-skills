@@ -25,6 +25,7 @@
 - [development](skills/development/SKILL.md): Choose a development playbook, language conventions and runtime checks.
 - [typescript-best-practices](skills/typescript-best-practices/SKILL.md): Design TypeScript variants, boundary types and narrowing.
 - [diagnosing-bugs](skills/diagnosing-bugs/SKILL.md): Reproduce an intermittent or unexplained failure and isolate its cause.
+- [pstack-tdd](skills/pstack-tdd/SKILL.md): Reproduce a bug test-first when a cheap local check exists.
 - [tdd](skills/tdd/SKILL.md): Drive one observable behavior through a failing test and minimal fix.
 
 ## Evidence and delivery
@@ -37,6 +38,9 @@
 
 ## Coordination
 
+- [arena](skills/arena/SKILL.md): Compare isolated candidates and graft the strongest parts into one verified artifact.
+- [interrogate](skills/interrogate/SKILL.md): Challenge a change and report only failures reproduced against its intent.
+- [swarm](skills/swarm/SKILL.md): Check separate slices or attempts and report evidence and gaps together.
 - [figure-it-out](skills/figure-it-out/SKILL.md): Design a verifiable workflow when no existing playbook fits.
 - [show-me-your-work](skills/show-me-your-work/SKILL.md): Record decisions and evidence for a long or unattended task.
 - [handoff](skills/handoff/SKILL.md): Prepare or resume a checkpoint without redoing verified work.
@@ -100,6 +104,7 @@
 - [bro](skills/bro/SKILL.md): Restate the last answer plainly and briefly.
 - [in-your-own-words](skills/in-your-own-words/SKILL.md): Restate the underlying goal to check shared understanding.
 - [recall](skills/recall/SKILL.md): Reconstruct the current task from permitted records before resuming.
+- [ketchup-video](skills/ketchup-video/SKILL.md): Render a subtitled catch-up from existing evidence and list pending decisions.
 - [ketchup](skills/ketchup/SKILL.md): Summarize what changed since the last agreed checkpoint.
 - [reflect](skills/reflect/SKILL.md): Identify durable lessons and propose targeted updates to existing guidance.
 - [no-comments](skills/no-comments/SKILL.md): Review comments for redundant narration while preserving contracts and directives.

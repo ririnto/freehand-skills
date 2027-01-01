@@ -26,7 +26,7 @@ Only edit the verification skill's own directory (its SKILL.md, features/, and a
 
 1. **Index hygiene.** Read the feature map README and glob its sibling files. Fix missing, extra, duplicate, or dead entries. Lightweight; no generated inventory.
 
-2. **Source wave.** For each feature file, explain "how does this user-facing feature work?" from source, flag likely doc drift with citations, and write one concise live-verification recipe. Return shape: feature summary / source entry points / likely drift or none / one recipe.
+2. **Source wave.** Stay read-only: no edits or live drives until reconciliation. For each feature file, explain "how does this user-facing feature work?" from source, flag likely doc drift with citations, and write one concise live-verification recipe. Return shape: feature summary / source entry points / likely drift or none / one recipe.
 
 3. **Reconcile.** Every feature file has a summary. Merge overlapping recipes into as few app states as practical. Spot-check cited drift; don't re-prove clean claims. Sweep recent churn for user-facing surfaces missing from the map — require a concrete source path before calling one missing.
 

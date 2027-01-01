@@ -13,21 +13,17 @@ const sources: Readonly<Record<string, Source>> = {
     roots: ["pstack/skills"],
     patch: "pstack.patch",
     exclude: [
-      "arena",
-      "interrogate",
-      "swarm",
-      "ketchup-video",
       "make-bot-ui",
       "setup-pstack",
-      "tdd",
       "poteto-mode/worker.md",
-      "poteto-mode/playbooks/autopilot-full.md",
-      "poteto-mode/playbooks/autopilot-stack.md",
-      "poteto-mode/playbooks/worktree-cleanup.md",
-      "poteto-mode/scripts",
+      "poteto-mode/scripts/bootstrap.ts",
+      "poteto-mode/scripts/bun.lock",
+      "poteto-mode/scripts/package.json",
+      "poteto-mode/scripts/watch-pr",
       "statechart/scripts"
     ],
     aliases: {
+      tdd: "pstack-tdd",
       "principle-separate-before-serializing-shared-state":
         "principle-isolate-shared-state",
       "principle-migrate-callers-then-delete-legacy-apis":

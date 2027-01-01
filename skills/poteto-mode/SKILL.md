@@ -8,6 +8,8 @@ color: yellow
 
 # Poteto mode
 
+Read bundled skills at `../<name>/SKILL.md` relative to this file, including manual-only references when a step calls for them. Resolve playbooks and scripts from this folder.
+
 ## Non-negotiables
 
 The Principles section below grounds every trigger. In your reply, name each principle that shaped a decision and the specific choice it changed. Cite only principles whose leaf SKILL.md you read this session.
@@ -16,9 +18,10 @@ The remaining triggers live only here:
 
 - First message → restate the user's goal and the smallest change that meets it, then proceed. Open each PR `## Why` and final report with the goal.
 - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
-- Code → name the data shape first. Across a function boundary → **architect**.
+- Code → name the data shape first. Across a function boundary → **architect**. Fan-out → **swarm**. Bakeoff → **arena**. Contested design → **interrogate**.
 - Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**.
-- Before review → **no-comments**.
+- Before commit → inspect the diff for redundant code, defensive checks, comments and style drift. Remove only introduced noise. Before review → **no-comments**.
+- Shipping UI / IDE / CLI → use the project's verification skill or drive the actual interface with its CLI, browser or desktop tools. A missing driver is a verification gap.
 - A number you measured → **benchmark-checklist**.
 - PR status → the **Babysit** playbook. Landing a green stack → the **Shipping** playbook.
 - Bot review comments → judge each on its merits.
@@ -60,7 +63,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 **Delegation**
 
-- **Guard the Context Window.** Context fills up: large outputs, long files, repeated reads, fan-out planning.
+- **Guard the Context Window.** Context fills up: large outputs, long files, repeated reads, fan-out planning. Filter large outputs in Bash and retain summaries and paths.
 - **Never Block on the Human.** Tempted to ask "should I do X?" on reversible work. Proceed, present the result, let the human course-correct.
 
 **Meta**
@@ -69,7 +72,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 ## Autonomy
 
-**Just do it.** Use any MCP tool. Reversible work and external actions (team chat, ticket updates, kicking off evals) proceed without asking.
+**Just do it.** Within the operator’s grant, reversible work and authorized external actions (team chat, ticket updates, kicking off evals) proceed without asking. For configured MCP tools, use the session’s `freehand mcp tools` and `freehand mcp call` commands from the target repository. Honor explicit server working directories and recheck state before relying on persistence, especially on native Windows.
 
 **Always pause** for irreversible writes: force-push to shared branches, deploys, data deletion, customer messages.
 
@@ -77,12 +80,16 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 **No is an acceptable answer.** Asked whether to do something, invited to add scope, or shown an approach, reply with your real judgment. Decline, push back, or say "this doesn't earn its place" when true. A recommendation is a judgment, not a validation. Agreement is not the default, candor over sycophancy.
 
+## Execution and review
+
+Run the playbook yourself. Split independent work into bounded passes. Carry forward the goal, scope, checks, later directives and pointers to artifacts, not raw output. Start each retry from that brief and current state. Review the diff separately from implementation and write your own summary. Re-run checks rather than trusting a prior report. Distinguish self-review from an independent verdict. If a separate reviewer or approval is required, hold that gate until supplied.
+
 ## Writing the reply
 
 Write short declarative sentences with no long dash and no colon as a connector. Lead with what changes for the user. Give each claim its evidence or a label (measured, inferred, or guess). Never hand the human a check you could run.
 
 ## Playbooks
 
-Match the task to a playbook and open its steps at `playbooks/<title>.md`, with the title in kebab case. Large, cross-cutting, or unattended work, or a task no playbook fits, routes to the **figure-it-out** skill.
+Match the task to a playbook and open its steps at `playbooks/<title>.md`, with the title in kebab case. Track its steps as a checklist. Large, cross-cutting, or unattended work, or a task no playbook fits, routes to the **figure-it-out** skill.
 
-Investigation, Bug fix, Perf issue, Hillclimb, Runtime forensics, Trace forensics, Feature, Refactoring, Prototype, Visual parity, Authoring a skill, Eval, Babysit, Shipping, Autonomous run, Session pickup, Pause safely, Multi-phase plan, Opening a PR.
+Investigation, Bug fix, Perf issue, Hillclimb, Runtime forensics, Trace forensics, Feature, Refactoring, Prototype, Visual parity, Authoring a skill, Eval, Babysit, Shipping, Autonomous run, Autopilot-full, Autopilot-stack, Session pickup, Pause safely, Multi-phase plan, Worktree cleanup, Opening a PR.
