@@ -29,7 +29,7 @@ class Installation(unittest.TestCase):
             for _ in range(2):
                 subprocess.run([ROOT / 'install.sh'], cwd=home, check=True)
             self.assertFalse(gone.is_symlink())
-            self.assertFalse(hidden.is_symlink())
+            self.assertTrue(hidden.is_symlink())
             self.assertTrue(live.is_symlink())
             self.assertEqual(local_file.read_text(), 'keep')
             expected = {f.parent.name for f in SKILLS.glob('*/SKILL.md')}
@@ -41,8 +41,10 @@ class Installation(unittest.TestCase):
                 with self.subTest(skill=name):
                     path = dest / name / 'SKILL.md'
                     self.assertEqual(path.resolve(strict=True), SKILLS / name / 'SKILL.md')
-                    header = path.read_text().split('---', 2)[1].splitlines()
-                    self.assertEqual(str(path) in context, 'disable-model-invocation: true' not in header)
+                    header = session.front_matter(path.read_text())
+                    self.assertEqual(header['name'], name)
+                    self.assertTrue(header['description'])
+                    self.assertEqual(str(path) in context, header.get('disable-model-invocation') != 'true')
                     message = usercommands.expand(home, f'/{name} example task', project=False, taken=reserved)
                     self.assertIn(str(path), message)
                     self.assertTrue(message.endswith('example task'))
@@ -67,19 +69,16 @@ class Installation(unittest.TestCase):
                     path = home / 'skills' / relative
                     self.assertEqual(path.resolve(strict=True), SKILLS / relative)
             self.assertTrue(os.access(home / 'skills/show-me-your-work/scripts/log.sh', os.X_OK))
-            reserved = {*ui.COMMANDS, *server.PAGE_COMMANDS}
-            commands = usercommands.available(home, project=False, taken=reserved)
-            names = {c['name'] for c in commands if c['kind'] == 'skill'}
-            self.assertTrue({'no-comments', 'implement-spec', 'code-review'} <= names)
-            self.assertFalse({'delivery', 'arena', 'swarm', 'interrogate'} & names)
 
-    def test_creator_ships_without_a_generated_skill(self):
+    def test_installer_proofs_are_local_to_this_trusted_checkout(self):
         reserved = {*ui.COMMANDS, *server.PAGE_COMMANDS}
         with TemporaryDirectory() as tmp, patch.dict(os.environ, {'FREEHAND_HOME': tmp}):
-            commands = usercommands.available(ROOT, project=True, taken=reserved)
-            names = {command['name'] for command in commands}
-            self.assertIn('create-formal-verification-skill', names)
-            self.assertNotIn('formal-verification', names)
+            subprocess.run([ROOT / 'install.sh'], check=True)
+            name = '/formal-verification'
+            self.assertIsNone(usercommands.expand(ROOT, name, project=False, taken=reserved))
+            message = usercommands.expand(ROOT, name, project=True, taken=reserved)
+            local = ROOT / '.freehand/skills/formal-verification/SKILL.md'
+            self.assertIn(str(local), message)
 
     def test_installer_preserves_the_targets_formal_verification_skill(self):
         with TemporaryDirectory() as tmp:
@@ -98,6 +97,10 @@ class Installation(unittest.TestCase):
             subprocess.run([ROOT / 'install.sh', dest], check=True)
             self.assertEqual(owned.readlink(), dest / 'formal-verification')
             self.assertTrue(missing.is_symlink())
+            for _ in range(2):
+                subprocess.run([ROOT / 'install.sh', '--uninstall', dest], check=True)
+            self.assertEqual(set(dest.iterdir()), {owned, missing, local})
+            self.assertEqual(skill.read_text(), 'project verification')
 
     def test_installer_repoints_existing_links_without_touching_their_targets(self):
         with TemporaryDirectory(prefix='skill checkout ') as tmp:

@@ -59,6 +59,27 @@ theorem targetForEveryAcceptedSlot (slots : List Slot)
   rw [acceptsAllSafe slots safe]
   rfl
 
+def remove (slot : Slot) : Slot :=
+  if (slot.kind == .link || slot.kind == .dangling) && slot.value == slot.target then
+    { slot with kind := .missing, value := "" }
+  else slot
+
+theorem preservesUnowned (slot : Slot)
+    (other : slot.value ≠ slot.target ∨ (slot.kind ≠ .link ∧ slot.kind ≠ .dangling)) :
+    remove slot = slot := by
+  rcases other with h | ⟨hl, hd⟩ <;> simp_all [remove]
+
+theorem removeInstalled (slot : Slot) :
+    remove (updated slot) = { slot with kind := .missing, value := "" } := by
+  simp [remove, updated]
+
+theorem removeTwice (slot : Slot) : remove (remove slot) = remove slot := by
+  unfold remove
+  split <;> simp_all
+
+#print axioms preservesUnowned
+#print axioms removeInstalled
+#print axioms removeTwice
 #print axioms preflight_iff
 #print axioms collisionPreservesAll
 #print axioms acceptsAllSafe

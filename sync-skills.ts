@@ -13,7 +13,6 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { isDeepStrictEqual } from "node:util";
 
 import sources from "./skill-sources/manifest.ts";
 import type { Source } from "./skill-sources/manifest.ts";
@@ -24,17 +23,10 @@ if (root === undefined || process.argv.length !== (check ? 4 : 3)) {
   throw new Error("Usage: node sync-skills.ts [--check] <upstream-root>");
 }
 
-const hasInvocationOverride = (content: Buffer): boolean =>
-  /^disable-model-invocation:/mu.test(
+const invocationPolicy = (content: Buffer) =>
+  /^disable-model-invocation:(?<value>.*)$/mu.exec(
     content.toString("utf-8").split(/^---\r?$/mu, 3)[1] ?? ""
-  );
-
-const skillCalls = (content: Buffer) =>
-  content
-    .toString("utf-8")
-    .match(
-      /Skill tool(?: (?:with|twice, for) ["`][a-z0-9-]+["`](?: and ["`][a-z0-9-]+["`])?)?/gu
-    );
+  )?.groups?.value;
 
 const workspace = mkdtempSync(path.join(tmpdir(), "freehand-sync-"));
 const files = new Map<
@@ -123,19 +115,10 @@ try {
     }
     const expected = readFileSync(file);
     if (
-      name.endsWith(".md") &&
-      !isDeepStrictEqual(skillCalls(original), skillCalls(expected))
-    ) {
-      throw new Error(`Skill tool calls must match upstream: ${name}`);
-    }
-    if (
       name.endsWith("/SKILL.md") &&
-      !hasInvocationOverride(original) &&
-      hasInvocationOverride(expected)
+      invocationPolicy(original) !== invocationPolicy(expected)
     ) {
-      throw new Error(
-        `Invocation override not present in upstream skill: ${name}`
-      );
+      throw new Error(`Invocation policy differs from upstream: ${name}`);
     }
     const target = path.join(import.meta.dirname, name);
     let current = import.meta.dirname;

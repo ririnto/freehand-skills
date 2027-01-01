@@ -1,6 +1,6 @@
 ---
 name: principle-guard-the-context-window
-description: "Apply when context is filling up: large outputs, long files, repeated reads, fan-out planning. Keep summaries in the main thread, not raw payloads."
+description: "Apply when context is filling up: large outputs, long files, repeated reads, fan-out planning. Filter bulk output in Bash and keep summaries in context, not raw payloads."
 disable-model-invocation: true
 ---
 

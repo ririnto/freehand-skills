@@ -14,4 +14,4 @@ Keep a finding only if it will still hold in six months, would change what a fut
 
 Present Accepted (problem, proposal, skill), Rejected (reason) and Backlog, and wait for approval before editing any skill.
 
-Never edit a skill under `plugins/cache/`. Before approval, show its destination, `.agents/skills/<skill>/` or `~/.freehand/skills/<skill>/`. After approval, copy the skill folder there and edit the copy. Never open a PR or push.
+Never edit an installed link or its distribution target. Before approval, show its destination, `.agents/skills/<skill>/` or `${FREEHAND_HOME:-$HOME/.freehand}/skills/<skill>/`. After approval, copy the skill folder to an unused destination and edit the copy. Verify which copy `freehand skills` selects in the trusted project. Never open a PR or push.

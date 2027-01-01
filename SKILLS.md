@@ -2,12 +2,14 @@
 
 ## Scope and planning
 
+- [ask-matt](skills/ask-matt/SKILL.md): Choose an engineering workflow and when to start a new session.
 - [poteto-mode](skills/poteto-mode/SKILL.md): Choose a playbook for an end-to-end task.
 - [research](skills/research/SKILL.md): Resolve a factual question using versioned primary evidence.
 - [why](skills/why/SKILL.md): Recover the reason for a decision from history and distinguish inference.
 - [reframe](skills/reframe/SKILL.md): Translate an ambiguous problem into the field's terminology.
 - [sharpen](skills/sharpen/SKILL.md): Deepen a prompt without widening its scope.
 - [wayfinder](skills/wayfinder/SKILL.md): Map a large uncertain goal into decisions and prerequisites.
+- [grill-me](skills/grill-me/SKILL.md): Challenge a plan without maintaining project records.
 - [grilling](skills/grilling/SKILL.md): Interview interactively when product choices depend on one another.
 - [to-questionnaire](skills/to-questionnaire/SKILL.md): Collect missing decisions from an unavailable stakeholder.
 - [domain-modeling](skills/domain-modeling/SKILL.md): Reconcile conflicting terms and record domain decisions.
@@ -23,6 +25,7 @@
 - [development](skills/development/SKILL.md): Choose a development playbook, language conventions and runtime checks.
 - [typescript-best-practices](skills/typescript-best-practices/SKILL.md): Design TypeScript variants, boundary types and narrowing.
 - [diagnosing-bugs](skills/diagnosing-bugs/SKILL.md): Reproduce an intermittent or unexplained failure and isolate its cause.
+- [pstack-tdd](skills/pstack-tdd/SKILL.md): Reproduce a bug test-first when a cheap local check exists.
 - [tdd](skills/tdd/SKILL.md): Drive one observable behavior through a failing test and minimal fix.
 
 ## Evidence and delivery
@@ -35,6 +38,9 @@
 
 ## Coordination
 
+- [arena](skills/arena/SKILL.md): Compare isolated candidates and graft the strongest parts into one verified artifact.
+- [interrogate](skills/interrogate/SKILL.md): Challenge a change and report only failures reproduced against its intent.
+- [swarm](skills/swarm/SKILL.md): Check separate slices or attempts and report evidence and gaps together.
 - [figure-it-out](skills/figure-it-out/SKILL.md): Design a verifiable workflow when no existing playbook fits.
 - [show-me-your-work](skills/show-me-your-work/SKILL.md): Record decisions and evidence for a long or unattended task.
 - [handoff](skills/handoff/SKILL.md): Prepare or resume a checkpoint without redoing verified work.
@@ -92,10 +98,13 @@
 - [grill-with-docs](skills/grill-with-docs/SKILL.md): Resolve open design questions and capture the resulting vocabulary and decisions.
 - [wizard](skills/wizard/SKILL.md): Turn a repeated manual procedure into a resumable guided setup.
 - [how](skills/how/SKILL.md): Explain a current implementation through one traceable example.
-- [teach](skills/teach/SKILL.md): Explain a concept at the learner’s pace and check transfer to a new case.
+- [teach](skills/teach/SKILL.md): Explain how a change or subsystem works and why.
+- [matt-teach](skills/matt-teach/SKILL.md): Build a teaching workspace with lessons and learning records across sessions.
+- [wait-what](skills/wait-what/SKILL.md): Rephrase a confusing answer using project vocabulary.
 - [bro](skills/bro/SKILL.md): Restate the last answer plainly and briefly.
 - [in-your-own-words](skills/in-your-own-words/SKILL.md): Restate the underlying goal to check shared understanding.
 - [recall](skills/recall/SKILL.md): Reconstruct the current task from permitted records before resuming.
+- [ketchup-video](skills/ketchup-video/SKILL.md): Render a subtitled catch-up from existing evidence and list pending decisions.
 - [ketchup](skills/ketchup/SKILL.md): Summarize what changed since the last agreed checkpoint.
 - [reflect](skills/reflect/SKILL.md): Identify durable lessons and propose targeted updates to existing guidance.
 - [no-comments](skills/no-comments/SKILL.md): Review comments for redundant narration while preserving contracts and directives.

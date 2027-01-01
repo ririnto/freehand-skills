@@ -34,7 +34,7 @@ const observe = (file: string) => {
   return { kind: "file", value: readFileSync(file, "utf-8") };
 };
 
-await test("installer preflight protects both destinations across all pairs of entry kinds", () => {
+await test("installer protects collisions and removes only owned links across all pairs", () => {
   using directory = mkdtempDisposableSync(
     path.join(tmpdir(), "install skills ")
   );
@@ -47,7 +47,7 @@ await test("installer preflight protects both destinations across all pairs of e
     mkdirSync(target, { recursive: true });
   }
 
-  const kinds = ["missing", "link", "dangling", "file", "directory"];
+  const kinds = ["missing", "link", "dangling", "file", "directory", "owned"];
   const runs = [];
   for (const first of kinds) {
     for (const second of kinds) {
@@ -56,7 +56,9 @@ await test("installer preflight protects both destinations across all pairs of e
       const entries = names.map((name) => path.join(destination, name));
       for (const [index, file] of entries.entries()) {
         const kind = [first, second][index];
-        if (kind === "link" || kind === "dangling") {
+        if (kind === "owned") {
+          symlinkSync(targets[index], file);
+        } else if (kind === "link" || kind === "dangling") {
           const previous = `${file}.previous`;
           if (kind === "link") {
             mkdirSync(previous);
@@ -72,7 +74,14 @@ await test("installer preflight protects both destinations across all pairs of e
       const result = spawnSync(installer, [destination]);
       assert.ifError(result.error);
       assert.equal(result.signal, null);
-      runs.push({ before, after: entries.map(observe), code: result.status });
+      const after = entries.map(observe);
+      execFileSync(installer, ["--uninstall", destination]);
+      runs.push({
+        before,
+        after,
+        code: result.status,
+        removed: entries.map(observe)
+      });
     }
   }
   for (const file of ["Installer.tla", "Installer.cfg"]) {
