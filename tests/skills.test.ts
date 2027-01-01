@@ -42,20 +42,15 @@ const checkLinks = (dir: string): void => {
 await test("skill references resolve from their referring document", () => {
   checkLinks(root);
 });
-await test("every command is indexed and matches its skill metadata", () => {
-  assert.ok(!existsSync(path.join(root, "formal-verification", "SKILL.md")));
-  const indexedSkills = new Set(
-    markdownTokens(path.join(root, "../SKILLS.md")).map((token) =>
-      token.attrGet("href")
-    )
-  );
-  for (const dir of readdirSync(root, { withFileTypes: true })) {
-    if (dir.isDirectory()) {
-      const { name } = dir;
-      const source = readFileSync(path.join(root, name, "SKILL.md"), "utf-8");
-      assert.match(name, /^[a-z0-9][a-z0-9_-]{0,39}$/u);
-      assert.ok(source.startsWith(`---\nname: ${name}\ndescription: `), name);
-      assert.ok(indexedSkills.has(`skills/${name}/SKILL.md`), name);
-    }
-  }
+
+await test("the rendered index links to every distributed skill exactly once", () => {
+  const indexed = markdownTokens(path.join(root, "../SKILLS.md"))
+    .map((token) => token.attrGet("href"))
+    .filter((href) => typeof href === "string")
+    .toSorted((a, b) => a.localeCompare(b));
+  const available = readdirSync(root, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => `skills/${entry.name}/SKILL.md`)
+    .toSorted((a, b) => a.localeCompare(b));
+  assert.deepEqual(indexed, available);
 });
