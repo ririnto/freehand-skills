@@ -55,6 +55,8 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 
 ### 4. Review each axis separately
 
+Run two passes over the same fixed diff. Record the Standards report before starting Spec. Re-read the diff against the spec without using the first report as a checklist. Aggregate only after both passes.
+
 **Standards**:
 
 - Both diff commands and the commit list.

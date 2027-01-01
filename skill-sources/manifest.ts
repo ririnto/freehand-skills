@@ -43,7 +43,8 @@ const sources: Readonly<Record<string, Source>> = {
     repository: "mattpocock/skills",
     roots: ["skills/engineering", "skills/productivity"],
     patch: "matt.patch",
-    exclude: ["ask-matt", "grill-me", "teach", "wait-what"]
+    aliases: { teach: "matt-teach" },
+    exclude: []
   },
   workgraph: {
     repository: "ririnto/workgraph",

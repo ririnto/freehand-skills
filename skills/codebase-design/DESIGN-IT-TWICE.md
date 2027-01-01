@@ -20,7 +20,7 @@ Show this to the user, then immediately proceed to Step 2.
 
 Design 3+ **radically different** interfaces for the deepened module.
 
-Write a technical brief (file paths, coupling details, dependency category from [DEEPENING.md](DEEPENING.md), what sits behind the seam). The brief is independent of the user-facing problem-space explanation in Step 1. Give each design a different constraint:
+Write a technical brief (file paths, coupling details, dependency category from [DEEPENING.md](DEEPENING.md), what sits behind the seam). The brief is independent of the user-facing problem-space explanation in Step 1. Start each design from the brief, not the previous design. Record each separately before comparing. Give each design a different constraint:
 
 - Design 1: "Minimize the interface: aim for 1–3 entry points max. Maximise leverage per entry point."
 - Design 2: "Maximise flexibility: support many use cases and extension."

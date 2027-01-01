@@ -44,8 +44,7 @@ await test("sync follows the fetched default branch and includes new files witho
     rmSync(cwd, { recursive: true, force: true });
   });
   const root = path.join(cwd, "upstream");
-  const call =
-    'Call the Skill tool twice, for "grilling" and "domain-modeling".';
+  const call = "disable-model-invocation: true";
   git(cwd, "init", "--quiet");
   mkdirSync(path.join(cwd, "skill-sources"));
   for (const file of ["sync-skills.ts", "skill-sources/manifest.ts"]) {
@@ -60,7 +59,7 @@ await test("sync follows the fetched default branch and includes new files witho
     git(repo, "init", "--quiet");
     const skill = path.join(repo, source.roots[0], name);
     mkdirSync(skill, { recursive: true });
-    writeFileSync(path.join(skill, "SKILL.md"), `${call}\n`);
+    writeFileSync(path.join(skill, "SKILL.md"), `---\n${call}\n---\n`);
     git(repo, "add", ".");
     git(repo, "commit", "-qm", "baseline");
     git(repo, "update-ref", "refs/remotes/origin/release", "HEAD");
@@ -75,8 +74,10 @@ await test("sync follows the fetched default branch and includes new files witho
         path.join(cwd, "skill-sources", source.patch),
         `--- a/skills/${name}/SKILL.md
 +++ b/skills/${name}/SKILL.md
-@@ -1 +1,2 @@
+@@ -1,3 +1,4 @@
+ ---
  ${call}
+ ---
 +Run directly.
 `
       );
@@ -93,14 +94,15 @@ await test("sync follows the fetched default branch and includes new files witho
     patch,
     `--- a/skills/matt/SKILL.md
 +++ b/skills/matt/SKILL.md
-@@ -1 +1 @@
+@@ -1,3 +1,2 @@
+ ---
 -${call}
-+Read [grilling](../grilling/SKILL.md) and [domain-modeling](../domain-modeling/SKILL.md).
+ ---
 `
   );
   const rewritten = sync();
   assert.notEqual(rewritten.status, 0);
-  assert.match(rewritten.stderr, /Skill tool.*skills\/matt\/SKILL\.md/u);
+  assert.match(rewritten.stderr, /Invocation policy.*skills\/matt\/SKILL\.md/u);
   assert.ok(!existsSync(path.join(cwd, "skills")));
   writeFileSync(patch, validPatch);
   const first = sync();
@@ -135,7 +137,10 @@ await test("sync follows the fetched default branch and includes new files witho
   const updated = sync();
   assert.equal(updated.status, 0, updated.stderr);
   assert.equal(readFileSync(target, "utf-8"), "Fetched reference.\n");
-  assert.equal(readFileSync(earlier, "utf-8"), `${call}\nRun directly.\n`);
+  assert.equal(
+    readFileSync(earlier, "utf-8"),
+    `---\n${call}\n---\nRun directly.\n`
+  );
   for (const link of [target, path.dirname(target)]) {
     const external = path.join(cwd, "outside");
     renameSync(link, external);
@@ -175,7 +180,10 @@ await test("sync follows the fetched default branch and includes new files witho
   unlinkSync(target);
   const removed = sync();
   assert.equal(removed.status, 0, removed.stderr);
-  assert.equal(readFileSync(earlier, "utf-8"), `${call}\nRun directly.\n`);
+  assert.equal(
+    readFileSync(earlier, "utf-8"),
+    `---\n${call}\n---\nRun directly.\n`
+  );
   rmdirSync(path.dirname(target));
   writeFileSync(path.dirname(target), "A local file.\n");
   const blockedParent = sync("--check");

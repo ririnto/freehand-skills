@@ -2,12 +2,14 @@
 
 ## Scope and planning
 
+- [ask-matt](skills/ask-matt/SKILL.md): Choose an engineering workflow and when to start a new session.
 - [poteto-mode](skills/poteto-mode/SKILL.md): Choose a playbook for an end-to-end task.
 - [research](skills/research/SKILL.md): Resolve a factual question using versioned primary evidence.
 - [why](skills/why/SKILL.md): Recover the reason for a decision from history and distinguish inference.
 - [reframe](skills/reframe/SKILL.md): Translate an ambiguous problem into the field's terminology.
 - [sharpen](skills/sharpen/SKILL.md): Deepen a prompt without widening its scope.
 - [wayfinder](skills/wayfinder/SKILL.md): Map a large uncertain goal into decisions and prerequisites.
+- [grill-me](skills/grill-me/SKILL.md): Challenge a plan without maintaining project records.
 - [grilling](skills/grilling/SKILL.md): Interview interactively when product choices depend on one another.
 - [to-questionnaire](skills/to-questionnaire/SKILL.md): Collect missing decisions from an unavailable stakeholder.
 - [domain-modeling](skills/domain-modeling/SKILL.md): Reconcile conflicting terms and record domain decisions.
@@ -92,7 +94,9 @@
 - [grill-with-docs](skills/grill-with-docs/SKILL.md): Resolve open design questions and capture the resulting vocabulary and decisions.
 - [wizard](skills/wizard/SKILL.md): Turn a repeated manual procedure into a resumable guided setup.
 - [how](skills/how/SKILL.md): Explain a current implementation through one traceable example.
-- [teach](skills/teach/SKILL.md): Explain a concept at the learner’s pace and check transfer to a new case.
+- [teach](skills/teach/SKILL.md): Explain how a change or subsystem works and why.
+- [matt-teach](skills/matt-teach/SKILL.md): Build a teaching workspace with lessons and learning records across sessions.
+- [wait-what](skills/wait-what/SKILL.md): Rephrase a confusing answer using project vocabulary.
 - [bro](skills/bro/SKILL.md): Restate the last answer plainly and briefly.
 - [in-your-own-words](skills/in-your-own-words/SKILL.md): Restate the underlying goal to check shared understanding.
 - [recall](skills/recall/SKILL.md): Reconstruct the current task from permitted records before resuming.
